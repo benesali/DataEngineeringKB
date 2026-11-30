@@ -6,7 +6,7 @@ Recurring patterns that separate reliable, maintainable data pipelines from frag
 
 | Page | What you'll learn |
 |---|---|
-| [Naming Conventions](naming-conventions.md) | Table, column, and pipeline naming standards |
+| [Naming Conventions](naming-conventions.md) | Platform-neutral naming for tables, columns, schemas, pipelines, files and dbt models |
 | [Idempotency](idempotency.md) | Writing pipelines that are safe to re-run |
 | [Data Quality](data-quality.md) | Validating data at every layer |
 | [Documentation Standards](documentation.md) | What to document and where |
