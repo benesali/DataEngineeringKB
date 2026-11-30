@@ -1,7 +1,8 @@
 site_name: Data Engineering Knowledge Base
 site_description: Introductory reference for data engineers — traditional DWH, modern warehousing, and everything in between.
 site_author: ""
-repo_url: ""  # add your GitHub repo URL here
+site_url: https://benesali.github.io/DataEngineeringKB/
+repo_url: https://github.com/benesali/DataEngineeringKB
 
 theme:
   name: material

@@ -1,9 +1,9 @@
 # Practice Quiz
 
-**[Open the quiz](quiz/index.html)** - it is a static web page (HTML + JavaScript, no server needed).
+**[Open the quiz](quiz/index.html)** - a static web page (HTML + JavaScript, no server needed).
 
-- On the published knowledge-base site (`mkdocs serve` / GitHub Pages) the link opens the running quiz.
-- On github.com, HTML files are shown as source code. Download or clone the repository and open `docs/fabric/dp-700/quiz/index.html` in a browser, or use `mkdocs serve`.
+- Live version: <https://benesali.github.io/DataEngineeringKB/fabric/dp-700/quiz/index.html>
+- On github.com itself, HTML files are shown as source code, so use the live link above. Download or clone the repository and open `docs/fabric/dp-700/quiz/index.html` in a browser, or use `mkdocs serve`.
 
 ## What it does
 
