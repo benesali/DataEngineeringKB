@@ -242,7 +242,7 @@ In modern Fabric/Lakehouse environments, metadata lives in multiple places:
 - **Purview**: enterprise data catalog, lineage, business glossary
 - **Fabric warehouse system views**: technical metadata (tables, columns, types)
 - **dbt / transformation code**: mapping and transformation rules as code
-- **Pipeline metadata tables** (e.g. `System.TS_PipelineControlTable`): operational metadata about load status
+- **Pipeline metadata tables** (e.g. `etl.pipeline_control`): operational metadata about load status
 
 The challenge of integrating these distributed metadata stores is exactly the same challenge Ponniah described in 2001 — only the tools have changed.
 

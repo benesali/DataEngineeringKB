@@ -245,15 +245,15 @@ from scipy import stats
 
 # Load historical row counts for this load
 history = spark.sql("""
-    SELECT LoadDate, RowCount
-    FROM SystemLog.TS_LoadStats
-    WHERE TableName = 'silver.orders'
-    ORDER BY LoadDate DESC
+    SELECT load_date, row_count
+    FROM audit.load_stats
+    WHERE table_name = 'silver.orders'
+    ORDER BY load_date DESC
     LIMIT 30
 """).toPandas()
 
-mean = history["RowCount"].mean()
-std  = history["RowCount"].std()
+mean = history["row_count"].mean()
+std  = history["row_count"].std()
 today_count = df.count()
 
 z_score = (today_count - mean) / std

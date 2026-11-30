@@ -135,7 +135,7 @@ The watermark records the last successfully processed timestamp. If the watermar
 def get_watermark(table_name: str) -> datetime:
     # If no watermark row exists, return a safe default (e.g. 30 days ago)
     # Never return None or raise — always return a value the pipeline can continue from
-    row = spark.sql(f"SELECT MAX(WatermarkDT) FROM SystemLog.TS_Watermark WHERE TableName = '{table_name}'").collect()[0][0]
+    row = spark.sql(f"SELECT MAX(watermark_ts) FROM audit.watermark WHERE table_name = '{table_name}'").collect()[0][0]
     return row if row is not None else datetime(2020, 1, 1)
 ```
 

@@ -80,8 +80,8 @@ Silver is where raw source column names are standardized to platform conventions
 | `is_active` | `IsActive` | Keep `Is` prefix for booleans |
 
 Add system columns during Silver write:
-- `SysCreDT` — timestamp this row was first loaded into Silver
-- `SysUpdDT` — timestamp this row was last updated
+- `CreatedAt` — timestamp this row was first loaded into Silver
+- `UpdatedAt` — timestamp this row was last updated
 - `_source_file` — source file name (inherited from Bronze)
 
 ## Quarantine table pattern
@@ -94,7 +94,7 @@ CREATE TABLE silver.customers (
     CustomerBK      VARCHAR(50)   NOT NULL,
     CustomerName    VARCHAR(200)  NOT NULL,
     CountryCode     CHAR(2)       NULL,
-    SysCreDT        DATETIME2(6)  NOT NULL
+    CreatedAt       DATETIME2(6)  NOT NULL
 );
 
 -- Quarantine sibling (same columns + reason)
@@ -102,9 +102,9 @@ CREATE TABLE silver.customers_quarantine (
     CustomerBK      VARCHAR(50)   NULL,
     CustomerName    VARCHAR(200)  NULL,
     CountryCode     CHAR(2)       NULL,
-    SysCreDT        DATETIME2(6)  NOT NULL,
+    CreatedAt       DATETIME2(6)  NOT NULL,
     QuarantineReason VARCHAR(500) NOT NULL,
-    QuarantineDT    DATETIME2(6)  NOT NULL
+    QuarantinedAt   DATETIME2(6)  NOT NULL
 );
 ```
 
@@ -116,7 +116,7 @@ from pyspark.sql.functions import lit, current_timestamp
 valid   = df.filter(col("CustomerBK").isNotNull() & (length(col("CountryCode")) == 2))
 invalid = df.filter(~(col("CustomerBK").isNotNull() & (length(col("CountryCode")) == 2))) \
             .withColumn("QuarantineReason", lit("CustomerBK is null or CountryCode invalid")) \
-            .withColumn("QuarantineDT", current_timestamp())
+            .withColumn("QuarantinedAt", current_timestamp())
 
 valid.write.format("delta").mode("append").saveAsTable("silver.customers")
 invalid.write.format("delta").mode("append").saveAsTable("silver.customers_quarantine")

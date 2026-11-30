@@ -115,7 +115,7 @@ The problem: the flag now only reflects *recent* changes. An account that was ac
 -- Anti-pattern: incremental filter inside a flag temp table that feeds a calendar join
 SELECT AccountId, MAX(CASE WHEN TrxDate >= '2024-01-01' THEN 1 ELSE 0 END) AS IsActive
 FROM Transactions
-WHERE SysUpdDT >= @WatermarkDT   -- wrong: skips unchanged accounts, old-month flags become incorrect
+WHERE updated_at >= @watermark   -- wrong: skips unchanged accounts, old-month flags become incorrect
 GROUP BY AccountId
 ```
 
@@ -128,7 +128,7 @@ Remove the incremental filter from the temp table. The cost is bounded by the ta
 -- for the fixed window every run. The outer query re-expands ALL months for any
 -- changed account via the unrestricted calendar join, so an incremental filter
 -- here would wrongly show untouched old months as INACTIVE.
--- Cost is bounded — clustered on TrxDate, ~6-9M rows.
+-- Cost is bounded — the table is clustered on TrxDate and the scan covers a fixed window.
 SELECT AccountId, MAX(CASE WHEN TrxDate >= '2024-01-01' THEN 1 ELSE 0 END) AS IsActive
 FROM Transactions
 GROUP BY AccountId
@@ -144,8 +144,8 @@ When a column is dropped from the DDL, remove every join that existed solely to 
 
 ```sql
 -- Before: Article and Product columns exist in DDL → joins serve a purpose
-LEFT JOIN [AnalyticsLibrary].[TD_Article] ar   ON ar.[ArticleId]  = base.[ArticleId]
-LEFT JOIN [AnalyticsLibrary].[TD_Product] prod ON prod.[ProductId] = ar.[ProductId]
+LEFT JOIN [dbo].[dim_article] ar   ON ar.[ArticleId]  = base.[ArticleId]
+LEFT JOIN [dbo].[dim_product] prod ON prod.[ProductId] = ar.[ProductId]
 
 -- After: Article/Product columns removed from DDL → both joins are now dead
 -- Remove them; they contribute nothing and run on every pipeline execution.
