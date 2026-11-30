@@ -1,17 +1,24 @@
 # Practice Quiz
 
-[Open the quiz in a full window](quiz/index.html){ .md-button .md-button--primary target="_blank" }
+**[Open the quiz](quiz/index.html)** - it is a static web page (HTML + JavaScript, no server needed).
 
-<iframe src="../quiz/index.html" title="DP-700 practice quiz" style="width:100%;height:80vh;border:1px solid var(--md-default-fg-color--lightest);border-radius:8px"></iframe>
+- On the published knowledge-base site (`mkdocs serve` / GitHub Pages) the link opens the running quiz.
+- On github.com, HTML files are shown as source code. Download or clone the repository and open `docs/fabric/dp-700/quiz/index.html` in a browser, or use `mkdocs serve`.
 
 ## What it does
 
 - **Practice mode** - choose skill areas and a number of questions; instant feedback, explanation, and a Microsoft Learn search link per topic.
-- **Mock exam** - 50 questions (46 stand-alone + one complete 4-question case study), 100-minute timer, no feedback until the end, 70 % pass mark.
+- **Mock exam** - 50 questions (46 stand-alone + one complete 4-question case study), 100-minute timer, no feedback until the end. Readiness target: 80 % (see the note on scoring below).
 - **Exam-style formats** - single choice, multiple select, ordering (put the steps in sequence), yes/no statement tables, code completion and case studies with a shared scenario.
 - **Review** - retry the questions you last got wrong, or the ones you flagged.
 - **Progress** is stored in your browser (`localStorage`) only. Nothing is sent anywhere.
 - Answer options are shuffled on every run. Some questions are "select all that apply".
+
+## About the pass mark
+
+The real exam is scored on a scale of 1-1000 and **700 is the passing score**. Microsoft does not publish how many
+percent of the questions that is - it depends on the question mix and difficulty, so a fixed percentage such as 70 % or 85 %
+is only a rule of thumb. The quiz therefore shows an 80 % **readiness target** for the mock exam, not a pass/fail prediction.
 
 ## Run it offline
 

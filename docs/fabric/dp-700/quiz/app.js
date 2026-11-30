@@ -3,7 +3,7 @@
   "use strict";
 
   var STORE = "dp700-quiz-v1";
-  var MOCK_SIZE = 50, MOCK_MINUTES = 100, PASS_PCT = 70;
+  var MOCK_SIZE = 50, MOCK_MINUTES = 100, PASS_PCT = 80;   // readiness target, not the real pass mark (real exam: 700/1000 scaled)
   var app = document.getElementById("app");
   var Q = window.QUESTIONS.map(function (q, i) { q.id = i; return q; });
   var state = null;          // active session
@@ -130,11 +130,11 @@
 
     h += "<div class='card'><h2 style='margin-top:0'>Mock exam</h2>" +
       "<p class='muted'>" + Math.min(MOCK_SIZE, Q.length) + " random questions, " + MOCK_MINUTES +
-      " minutes, no feedback until the end, pass mark " + PASS_PCT + "% (the real exam passes at 700/1000, scaled).</p>" +
+      " minutes, no feedback until the end. Readiness target " + PASS_PCT + "%. The real exam is scored 1-1000 (700 to pass); the percentage of correct answers needed is not published.</p>" +
       "<button class='primary' id='startMock'>Start mock exam</button>" +
       (p.mocks.length ? "<div class='muted' style='margin-top:8px'>Previous mocks: " +
         p.mocks.slice(-5).map(function (m) {
-          return esc(m.date) + " &ndash; " + m.pct + "% " + (m.pass ? "(pass)" : "(fail)");
+          return esc(m.date) + " &ndash; " + m.pct + "% " + (m.pass ? "(ready)" : "(not yet)");
         }).join(" &middot; ") + "</div>" : "") + "</div>";
 
     h += "<div class='card'><h2 style='margin-top:0'>Review</h2><div class='row'>" +
@@ -310,7 +310,7 @@
       save(p);
     }
     var h = "<h1>Results</h1><div class='card'><div style='font-size:1.6rem'>" + right + " / " + total + " &middot; " + pct + "% " +
-      (mock ? "<span class='" + (pass ? "pass" : "fail") + "'>" + (pass ? "PASS" : "FAIL") + "</span>" : "") + "</div>" +
+      (mock ? "<span class='" + (pass ? "pass" : "fail") + "'>" + (pass ? "READY" : "NOT YET") + "</span>" : "") + "</div>" +
       "<table><tr><th>Skill area</th><th>Correct</th></tr>" +
       [1, 2, 3].map(function (d) {
         return "<tr><td>" + esc(window.DOMAINS[d]) + "</td><td>" + per[d][0] + " / " + per[d][1] + "</td></tr>";
