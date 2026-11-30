@@ -17,6 +17,7 @@ This knowledge base covers the full spectrum from **classical data warehousing**
 | Cloud warehouses, lakehouses, Delta Lake | [Modern Warehousing](modern-warehousing/index.md) |
 | Partitioning, Spark, incremental loads | [Scalability](scalability/index.md) |
 | Naming, idempotency, data quality | [Best Practices](best-practices/index.md) |
+| Preparing for the DP-700 Fabric exam | [Microsoft Fabric](fabric/index.md) |
 
 ---
 

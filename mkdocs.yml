@@ -124,3 +124,11 @@ nav:
     - Documentation Standards: best-practices/documentation.md
     - SQL Performance Patterns: best-practices/sql-performance.md
     - Python for Data Engineering: best-practices/python-data-engineering.md
+
+  - Microsoft Fabric:
+    - fabric/index.md
+    - DP-700 Exam Guide: fabric/dp-700/index.md
+    - 6-Week Study Plan: fabric/dp-700/study-plan.md
+    - Cheat Sheet: fabric/dp-700/cheat-sheet.md
+    - Practice Quiz: fabric/dp-700/practice-quiz.md
+    - Resources: fabric/dp-700/resources.md
