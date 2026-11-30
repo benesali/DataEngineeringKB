@@ -43,3 +43,14 @@ a { color:var(--accent); }
 .why { margin-top:10px; font-size:.93rem; }
 .why li { margin:.45em 0; }
 .docs { margin-top:10px; font-size:.93rem; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.chip { padding:6px 12px; border:1px solid var(--accent); border-radius:6px; cursor:grab; background:var(--bg); user-select:none; }
+.chip.armed { background:var(--accent); color:#fff; }
+@media (prefers-color-scheme: dark) { .chip.armed { color:#0b0d12; } }
+.slot { min-height:2.2em; padding:6px 10px; border:2px dashed var(--line); border-radius:6px; cursor:pointer; }
+.slot.filled { border-style:solid; border-color:var(--accent); }
+.slot.ok { background:var(--okbg); border-color:var(--ok); }
+.slot.bad { background:var(--badbg); border-color:var(--bad); }
+select.dd { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); max-width:100%; }
+select.dd.ok { background:var(--okbg); border-color:var(--ok); }
+select.dd.bad { background:var(--badbg); border-color:var(--bad); }

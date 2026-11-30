@@ -46,22 +46,30 @@
   // Question types: (default) choice, "order" (arrange o[] - the listed order IS the answer),
   // "yesno" (q.s = [{t: statement, a: true|false}]). Optional q.c links a case-study scenario in window.CASES.
   function isCorrect(q, p) {
+    if (q.type === "dropdown") return q.slots.every(function (sl, i) { return p[i] === sl.a; });
+    if (q.type === "match") return q.targets.every(function (t, i) { return p[i] === t.a; });
     if (q.type === "order") return p.length === q.o.length && p.every(function (v, i) { return v === i; });
     if (q.type === "yesno") return q.s.every(function (s, i) { return p[i] === s.a; });
     return sameSet(p, q.a);
   }
   function isAnswered(it) {
     var q = it.q, p = it.picked;
+    if (q.type === "dropdown") return q.slots.every(function (sl, i) { return typeof p[i] === "number"; });
+    if (q.type === "match") return q.targets.every(function (t, i) { return typeof p[i] === "number"; });
     if (q.type === "order") return p.length === q.o.length;
     if (q.type === "yesno") return q.s.every(function (s, i) { return typeof p[i] === "boolean"; });
     return p.length > 0;
   }
   function correctText(q) {
+    if (q.type === "dropdown") return q.slots.map(function (sl) { return esc(sl.label) + " &rarr; <b>" + esc(sl.o[sl.a]) + "</b>"; }).join("<br>");
+    if (q.type === "match") return q.targets.map(function (t) { return esc(t.t) + " &rarr; <b>" + esc(q.o[t.a]) + "</b>"; }).join("<br>");
     if (q.type === "order") return q.o.map(function (x, i) { return (i + 1) + ". " + esc(x); }).join(" &rarr; ");
     if (q.type === "yesno") return q.s.map(function (s) { return esc(s.t) + " = <b>" + (s.a ? "Yes" : "No") + "</b>"; }).join("<br>");
     return q.a.map(function (k) { return esc(q.o[k]); }).join(" &nbsp;|&nbsp; ");
   }
   function pickedText(q, p) {
+    if (q.type === "dropdown") return q.slots.map(function (sl, i) { return esc(sl.label) + " &rarr; " + (typeof p[i] === "number" ? esc(sl.o[p[i]]) : "-"); }).join("<br>");
+    if (q.type === "match") return q.targets.map(function (t, i) { return esc(t.t) + " &rarr; " + (typeof p[i] === "number" ? esc(q.o[p[i]]) : "-"); }).join("<br>");
     if (q.type === "order") return p.length ? p.map(function (k) { return esc(q.o[k]); }).join(" &rarr; ") : "(none)";
     if (q.type === "yesno") return q.s.map(function (s, i) { return typeof p[i] === "boolean" ? (p[i] ? "Yes" : "No") : "-"; }).join(" / ");
     return p.length ? p.map(function (k) { return esc(q.o[k]); }).join(" | ") : "(none)";
@@ -97,7 +105,15 @@
     var w = whyFor(q);
     if (!w) return "";
     var h = "<div class='why'><b>Why, option by option</b><ul>";
-    if (q.type === "yesno") {
+    if (q.type === "match") {
+      q.targets.forEach(function (t, i) {
+        h += "<li><b>" + esc(t.t) + "</b> &rarr; <b>" + esc(q.o[t.a]) + "</b>. " + esc(w[i] || "") + "</li>";
+      });
+    } else if (q.type === "dropdown") {
+      q.slots.forEach(function (sl, i) {
+        h += "<li><b>" + esc(sl.label) + "</b> &rarr; <b>" + esc(sl.o[sl.a]) + "</b>. " + esc(w[i] || "") + "</li>";
+      });
+    } else if (q.type === "yesno") {
       q.s.forEach(function (s, i) {
         h += "<li><b>" + esc(s.t) + "</b> &rarr; <b>" + (s.a ? "Yes" : "No") + "</b>. " + esc(w[i] || "") + "</li>";
       });
@@ -232,13 +248,39 @@
   }
 
   function hint(q) {
+    if (q.type === "dropdown") return "For each item choose the correct option from the drop-down list. Each correct selection is worth one point.";
+    if (q.type === "match") return "Drag each choice onto its target (or click a choice, then click a target). A choice can be used once, more than once, or not at all. Click a filled target to clear it.";
     if (q.type === "order") return "Click the steps in the correct order (click a chosen step again to remove it).";
     if (q.type === "yesno") return "For each statement choose Yes or No.";
-    return q.a.length > 1 ? "Select all that apply (" + q.a.length + " correct)." : "Select one answer.";
+    return q.a.length > 1 ? "Select " + q.a.length + " answers. Each correct answer is part of the solution." : "Select one answer.";
   }
 
   function optionsHtml(it, mock) {
     var q = it.q, show = it.done && !mock, h = "";
+    if (q.type === "dropdown") {
+      h += "<table>";
+      q.slots.forEach(function (sl, i) {
+        var v = it.picked[i], cls = "dd" + (show ? ((v === sl.a) ? " ok" : " bad") : "");
+        h += "<tr><td>" + esc(sl.label) + "</td><td><select class='" + cls + "' data-s='" + i + "'" + (show ? " disabled" : "") + ">" +
+          "<option value=''" + (typeof v === "number" ? "" : " selected") + ">-- select --</option>" +
+          sl.o.map(function (x, k) { return "<option value='" + k + "'" + (v === k ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") +
+          "</select>" + (show && v !== sl.a ? "<div class='muted'>Correct: <b>" + esc(sl.o[sl.a]) + "</b></div>" : "") + "</td></tr>";
+      });
+      return h + "</table>";
+    }
+    if (q.type === "match") {
+      h += "<div class='chips'>" + it.order.map(function (o) {
+        return "<span class='chip" + (it.armed === o ? " armed" : "") + "' draggable='" + (show ? "false" : "true") + "' data-c='" + o + "'>" + esc(q.o[o]) + "</span>";
+      }).join("") + "</div><table>";
+      q.targets.forEach(function (t, i) {
+        var v = it.picked[i], cls = "slot" + (typeof v === "number" ? " filled" : "");
+        if (show) cls += (v === t.a) ? " ok" : " bad";
+        h += "<tr><td>" + esc(t.t) + "</td><td><div class='" + cls + "' data-t='" + i + "'>" +
+          (typeof v === "number" ? esc(q.o[v]) : "<span class='muted'>drop here</span>") + "</div>" +
+          (show && v !== t.a ? "<div class='muted'>Correct: <b>" + esc(q.o[t.a]) + "</b></div>" : "") + "</td></tr>";
+      });
+      return h + "</table>";
+    }
     if (q.type === "yesno") {
       h += "<table>";
       q.s.forEach(function (s, i) {
@@ -313,6 +355,35 @@
       b.onclick = function () {
         if (it.done && !mock) return;
         it.picked[parseInt(b.getAttribute("data-s"), 10)] = b.getAttribute("data-v") === "1";
+        render();
+      };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll(".chip"), function (c) {
+      var o = parseInt(c.getAttribute("data-c"), 10);
+      c.onclick = function () { if (it.done && !mock) return; it.armed = (it.armed === o) ? null : o; render(); };
+      c.ondragstart = function (e) { e.dataTransfer.setData("text/plain", String(o)); };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll(".slot"), function (sl) {
+      var t = parseInt(sl.getAttribute("data-t"), 10);
+      sl.onclick = function () {
+        if (it.done && !mock) return;
+        if (typeof it.armed === "number") { it.picked[t] = it.armed; it.armed = null; }
+        else if (typeof it.picked[t] === "number") { it.picked[t] = undefined; }
+        render();
+      };
+      sl.ondragover = function (e) { e.preventDefault(); };
+      sl.ondrop = function (e) {
+        e.preventDefault();
+        if (it.done && !mock) return;
+        var v = parseInt(e.dataTransfer.getData("text/plain"), 10);
+        if (!isNaN(v)) { it.picked[t] = v; it.armed = null; render(); }
+      };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("select.dd, .dd"), function (sel) {
+      sel.onchange = function () {
+        if (it.done && !mock) return;
+        var i = parseInt(sel.getAttribute("data-s"), 10);
+        it.picked[i] = sel.value === "" ? undefined : parseInt(sel.value, 10);
         render();
       };
     });

@@ -45,7 +45,7 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Deleting the dataflow loses the work and doesn't fix the credentials.",
  "Capacity size doesn't affect credentials.",
  "V-Order is not related to authentication."]],
-["A notebook fails with a driver out-of-memory error", [
+["A notebook fails with a driver out-of-memory error after calling df.collect()", [
  "collect() brings all rows to the driver; keep the work distributed or write results to a table instead.",
  "Adding cells doesn't change driver memory use.",
  "Restarting the session only delays the same failure.",

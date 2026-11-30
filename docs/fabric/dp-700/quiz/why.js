@@ -125,7 +125,7 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "File events (storage / OneLake events) start pipelines through event triggers.",
  "Changing a sensitivity label doesn't trigger pipelines.",
  "Endorsing a pipeline is a governance action, not a trigger."]],
-["A Lookup activity named GetTables", [
+["A Lookup activity named GetTables returns a list", [
  "@activity('GetTables').output.value returns the array of rows of a Lookup with 'first row only' off - the right ForEach input.",
  "That expression reads a pipeline parameter; GetTables is an activity, not a parameter.",
  "@item() is only valid inside the loop, and it is the current element, not a property named GetTables.",

@@ -1,0 +1,97 @@
+/*
+ * DP-700 practice questions - batch 4: drag-and-drop ("match") questions and a few extra scenarios.
+ * type:"match": o[] = the choices (each may be used once, more than once or not at all),
+ *               targets[] = [{t: target text, a: index of the correct choice}]
+ * Original scenarios.
+ */
+window.QUESTIONS = window.QUESTIONS.concat([
+
+{ d:1, t:"Triggers", type:"match",
+  q:"An Azure Blob Storage container receives .parquet and .json files in the folders /sales and /returns. Pipeline A must run only when a .parquet file is created in /sales. Notebook N must run only after Pipeline A succeeds. An alert pipeline must run when Pipeline A fails. Which event configuration should you use for each item? Each event configuration may be used once, more than once, or not at all.",
+  o:["Blob created; /sales and .parquet","Blob created; /sales","Blob created; .parquet","Job succeeded; Pipeline A","Job failed; Pipeline A","Job created; Pipeline A"],
+  targets:[{t:"Pipeline A", a:0},{t:"Notebook N", a:3},{t:"Alert pipeline", a:4}],
+  e:"File events are narrowed by event type plus a subject filter (folder and file type). Fabric job events let one item start after another succeeds or fails." },
+
+{ d:1, t:"Security", type:"match",
+  q:"Which security feature should you use for each requirement? Each feature may be used once, more than once, or not at all.",
+  o:["Row-level security","Column-level security","Dynamic data masking","OneLake data access role","Sensitivity label"],
+  targets:[{t:"Analysts must not be able to read the Salary column at all.", a:1},
+           {t:"Support agents must see only the last four digits of a card number.", a:2},
+           {t:"Each sales rep must see only the rows of their own customers.", a:0},
+           {t:"Viewers may read only the /Files/public folder of a lakehouse.", a:3},
+           {t:"A warehouse must be classified as Confidential and the classification must follow exported data.", a:4}],
+  e:"CLS removes access to a column, DDM changes what is displayed, RLS filters rows, OneLake roles restrict folders/tables, and sensitivity labels classify content." },
+
+{ d:1, t:"Database projects", type:"match",
+  q:"Which command or SqlPackage action should you use for each task on a SQL database project for a Fabric warehouse? Each choice may be used once, more than once, or not at all.",
+  o:["dotnet build","SqlPackage /Action:Publish","SqlPackage /Action:Script","SqlPackage /Action:DeployReport","SqlPackage /Action:Extract","SqlPackage /Action:Export"],
+  targets:[{t:"Validate the object references offline and create the .dacpac.", a:0},
+           {t:"Apply the schema changes to the target warehouse.", a:1},
+           {t:"Write the T-SQL update script without changing the target.", a:2},
+           {t:"Create an XML report of the changes a publish would make.", a:3},
+           {t:"Reverse-engineer a .dacpac from an existing database.", a:4}],
+  e:"Build validates and compiles. Publish applies, Script and DeployReport preview the change set, Extract creates a .dacpac from a database, and Export creates a .bacpac." },
+
+{ d:2, t:"Windowing", type:"match",
+  q:"Which window type should you use for each streaming requirement? Each window type may be used once, more than once, or not at all.",
+  o:["Tumbling","Hopping","Sliding","Session","Snapshot"],
+  targets:[{t:"Count the orders in every calendar hour; each order belongs to exactly one bucket.", a:0},
+           {t:"A rolling 30-minute average that is recalculated every 5 minutes.", a:1},
+           {t:"Group one user's clicks into a visit that ends after 20 minutes without a click.", a:3},
+           {t:"Count the events that carry exactly the same timestamp.", a:4}],
+  e:"Tumbling = fixed, non-overlapping. Hopping = fixed size with a hop (overlap). Session = ends after an inactivity gap. Snapshot = identical timestamps." },
+
+{ d:2, t:"Choose a data store", type:"match",
+  q:"Which Fabric data store should you use for each workload? Each store may be used once, more than once, or not at all.",
+  o:["Lakehouse","Warehouse","Eventhouse"],
+  targets:[{t:"Raw JSON and Parquet files processed with Spark notebooks.", a:0},
+           {t:"Stored procedures and multi-table T-SQL transactions on analytical data.", a:1},
+           {t:"Machine telemetry analysed with KQL time-series functions.", a:2}],
+  e:"Lakehouse = files and Delta with Spark, Warehouse = T-SQL DML and transactions, Eventhouse = high-volume time-series and logs with KQL." },
+
+{ d:2, t:"Ingest with pipelines", type:"match",
+  q:"Which ingestion approach should you use for each requirement? Each approach may be used once, more than once, or not at all.",
+  o:["OneLake shortcut","Mirroring","Copy job (incremental)","Eventstream","Dataflow Gen2"],
+  targets:[{t:"Query data in an Amazon S3 bucket in place, without copying it.", a:0},
+           {t:"Keep a continuously replicated, read-only copy of an Azure SQL Database.", a:1},
+           {t:"Send Event Hubs events to an eventhouse with no code.", a:3},
+           {t:"Let analysts clean data with Power Query steps.", a:4},
+           {t:"Copy only new rows of a table every hour by using a watermark column.", a:2}],
+  e:"Shortcut = pointer, mirroring = managed replica, eventstream = no-code streaming, Dataflow Gen2 = low-code Power Query, Copy job = guided (incremental) copy." },
+
+{ d:2, t:"Lakehouse table optimization", type:"match",
+  q:"Which Delta Lake feature or command should you use for each task? Each choice may be used once, more than once, or not at all.",
+  o:["OPTIMIZE","VACUUM","ZORDER BY","mergeSchema option","MERGE INTO"],
+  targets:[{t:"Compact many small files into larger ones.", a:0},
+           {t:"Delete unreferenced files that are older than the retention period.", a:1},
+           {t:"Co-locate rows with similar CustomerId values inside the compacted files.", a:2},
+           {t:"Let a write add a new source column to the target table.", a:3},
+           {t:"Insert new rows and update existing rows by key.", a:4}],
+  e:"OPTIMIZE compacts, ZORDER BY is an OPTIMIZE option for data skipping, VACUUM removes old unreferenced files, mergeSchema evolves the schema on write, and MERGE INTO performs the upsert." },
+
+{ d:3, t:"Pipeline errors", type:"match",
+  q:"Which activity dependency condition should you use for each requirement? Each condition may be used once, more than once, or not at all.",
+  o:["On success","On failure","On completion","On skip"],
+  targets:[{t:"Send an alert only when the Copy activity fails.", a:1},
+           {t:"Delete the staging folder whether or not the Copy activity worked.", a:2},
+           {t:"Start the transformation only if the Copy activity worked.", a:0}],
+  e:"Fabric pipelines offer On success, On failure, On completion and On skip dependencies between activities." },
+
+{ d:3, t:"Optimize Eventhouse", type:"match",
+  q:"Which Eventhouse (KQL database) feature should you use for each requirement? Each feature may be used once, more than once, or not at all.",
+  o:["Caching policy","Retention policy","Update policy","Materialized view"],
+  targets:[{t:"Keep the last 30 days of data on fast storage.", a:0},
+           {t:"Delete data automatically after 2 years.", a:1},
+           {t:"Transform each ingested row into another table.", a:2},
+           {t:"Maintain the latest value per key for dashboards.", a:3}],
+  e:"Caching = hot data, retention = how long data lives, update policy = transform at ingestion, materialized view = maintained aggregation." },
+
+{ d:1, t:"Workspace settings - Spark",
+  q:"After you change the runtime version of a Fabric environment, Spark jobs that use it fail because some libraries are incompatible with the new runtime. Which two actions should you perform? Each correct answer presents part of the solution.",
+  o:["Update the libraries in the environment to versions that support the new runtime, or remove the incompatible ones.",
+     "Publish the environment again after the library changes.",
+     "Increase the driver and executor memory of the Spark pool.",
+     "Add more nodes to the Spark pool.",
+     "Turn on high concurrency mode."], a:[0,1],
+  e:"Fabric migrates library specifications on a runtime change but cannot guarantee that they stay compatible, and publishing fails when dependency resolution finds a conflict. Fix the library set, then publish again. Memory or node changes don't address version conflicts." }
+]);
