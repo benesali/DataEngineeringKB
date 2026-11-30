@@ -81,7 +81,7 @@ A lakehouse **SQL analytics endpoint is read-only** for tables - change data wit
 
 | Question | Where |
 |---|---|
-| What ran / failed recently? | Monitor hub (about 30 days) |
+| What ran / failed recently? | Monitor hub |
 | Longer history, KQL over logs | Workspace monitoring (eventhouse) |
 | Who consumes capacity / throttling? | Capacity Metrics app |
 | Slow warehouse queries | `queryinsights.*` views |
@@ -99,7 +99,7 @@ A lakehouse **SQL analytics endpoint is read-only** for tables - change data wit
 | Filter on high-cardinality column | Z-order / liquid clustering (not partitioning) |
 | Skewed or shuffle-heavy join | Broadcast small side, AQE skew handling, salting |
 | Heavy ingestion | `writeHeavy` resource profile |
-| Sequential ForEach | Turn off sequential, batch count (default 20, max 50) |
+| Sequential ForEach | Turn off sequential, batch count (max 50) |
 | Warehouse singleton INSERTs | Bulk: COPY INTO, CTAS, INSERT...SELECT |
 | Eventhouse cost vs speed | Hot cache policy shorter than retention policy |
 | KQL slow | Time filter first, `has` not `contains` |

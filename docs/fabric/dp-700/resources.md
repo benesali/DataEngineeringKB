@@ -29,6 +29,13 @@ The course is organised in five blocks, which mirror the exam:
 | [DataCertLab DP-700 guide](https://datacertlab.com/microsoft-dp-700-fabric-data-engineer/) | Exam overview and tips |
 | [Solv Systems DP-700 study guide](https://solv-systems.com/resources/dp-700-exam-study-guide) | Includes a six-week plan |
 
+## How the questions in this knowledge base were built
+
+- Written from the official skills outline - no exam dumps, no copied questions.
+- Facts (limits, defaults, role capabilities, command names) were checked against the official documentation repository [MicrosoftDocs/fabric-docs](https://github.com/MicrosoftDocs/fabric-docs) (CC BY 4.0). Where the docs did not confirm a detail, the detail was removed from the question.
+- Topic coverage was cross-checked against the topic list of [kengio/dp-700-study-guide](https://github.com/kengio/dp-700-study-guide) (MIT licence, community, not affiliated with Microsoft) to find gaps.
+- Of the many DP-700 repositories on GitHub, only a few carry an open licence (kengio: MIT; Microsoft's own labs [MicrosoftLearning/mslearn-fabric](https://github.com/MicrosoftLearning/mslearn-fabric): MIT). Most have no licence file, which means all rights reserved - they are linked but not reused.
+
 ## Avoid: exam dumps
 
 Sites that sell or leak "real exam questions" (for example the vendor pages

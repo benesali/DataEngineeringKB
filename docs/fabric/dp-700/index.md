@@ -45,5 +45,5 @@ The three areas are weighted equally (30-35 % each), so there is no area you can
 1. Skim the [study plan](study-plan.md) and book the exam date.
 2. Work through the official learning paths and labs listed in [resources](resources.md).
 3. Use the [cheat sheet](cheat-sheet.md) to drill the "which tool when" decisions - that is what most questions test.
-4. Take the [practice quiz](practice-quiz.md) per skill area, then a timed mock exam.
+4. Take the [practice quiz](practice-quiz.md) per skill area (142 questions incl. ordering, yes/no and case-study formats), then a timed mock exam.
 5. Finish with Microsoft's own free practice assessment (link in resources).

@@ -7,7 +7,8 @@
 ## What it does
 
 - **Practice mode** - choose skill areas and a number of questions; instant feedback, explanation, and a Microsoft Learn search link per topic.
-- **Mock exam** - 50 random questions, 100-minute timer, no feedback until the end, 70 % pass mark.
+- **Mock exam** - 50 questions (46 stand-alone + one complete 4-question case study), 100-minute timer, no feedback until the end, 70 % pass mark.
+- **Exam-style formats** - single choice, multiple select, ordering (put the steps in sequence), yes/no statement tables, code completion and case studies with a shared scenario.
 - **Review** - retry the questions you last got wrong, or the ones you flagged.
 - **Progress** is stored in your browser (`localStorage`) only. Nothing is sent anywhere.
 - Answer options are shuffled on every run. Some questions are "select all that apply".
@@ -19,7 +20,7 @@ or serve the knowledge base with `mkdocs serve`.
 
 ## Add or edit questions
 
-All questions live in [`quiz/questions.js`](quiz/questions.js):
+Questions live in [`quiz/questions.js`](quiz/questions.js) (core set) and [`quiz/questions-extra.js`](quiz/questions-extra.js) (ordering, yes/no, code completion, case studies):
 
 ```js
 { d:2,                       // 1 Implement & manage, 2 Ingest & transform, 3 Monitor & optimize
@@ -28,6 +29,19 @@ All questions live in [`quiz/questions.js`](quiz/questions.js):
   o:["Option A","Option B","Option C","Option D"],
   a:[1],                     // indexes of the correct options; more than one = multi-select
   e:"Why this is right (and why the others are not)." }
+```
+
+Other formats in `questions-extra.js`:
+
+```js
+{ d:2, t:"Incremental load", type:"order",   // o[] is written in the CORRECT order; the app shuffles it
+  q:"Put the steps in order.", o:["step 1","step 2","step 3"], e:"..." }
+
+{ d:2, t:"Shortcuts", type:"yesno",
+  q:"For each statement choose Yes or No.",
+  s:[{t:"A shortcut copies data.", a:false}, {t:"A shortcut can point to S3.", a:true}], e:"..." }
+
+{ d:3, t:"Case: slow reports", c:"contoso", /* scenario text lives in window.CASES.contoso */ q:"...", o:[...], a:[0], e:"..." }
 ```
 
 !!! warning "Keep it original"

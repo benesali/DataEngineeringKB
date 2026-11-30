@@ -43,6 +43,43 @@
     if (a.length !== b.length) return false;
     return a.slice().sort().join() === b.slice().sort().join();
   }
+  // Question types: (default) choice, "order" (arrange o[] - the listed order IS the answer),
+  // "yesno" (q.s = [{t: statement, a: true|false}]). Optional q.c links a case-study scenario in window.CASES.
+  function isCorrect(q, p) {
+    if (q.type === "order") return p.length === q.o.length && p.every(function (v, i) { return v === i; });
+    if (q.type === "yesno") return q.s.every(function (s, i) { return p[i] === s.a; });
+    return sameSet(p, q.a);
+  }
+  function isAnswered(it) {
+    var q = it.q, p = it.picked;
+    if (q.type === "order") return p.length === q.o.length;
+    if (q.type === "yesno") return q.s.every(function (s, i) { return typeof p[i] === "boolean"; });
+    return p.length > 0;
+  }
+  function correctText(q) {
+    if (q.type === "order") return q.o.map(function (x, i) { return (i + 1) + ". " + esc(x); }).join(" &rarr; ");
+    if (q.type === "yesno") return q.s.map(function (s) { return esc(s.t) + " = <b>" + (s.a ? "Yes" : "No") + "</b>"; }).join("<br>");
+    return q.a.map(function (k) { return esc(q.o[k]); }).join(" &nbsp;|&nbsp; ");
+  }
+  function pickedText(q, p) {
+    if (q.type === "order") return p.length ? p.map(function (k) { return esc(q.o[k]); }).join(" &rarr; ") : "(none)";
+    if (q.type === "yesno") return q.s.map(function (s, i) { return typeof p[i] === "boolean" ? (p[i] ? "Yes" : "No") : "-"; }).join(" / ");
+    return p.length ? p.map(function (k) { return esc(q.o[k]); }).join(" | ") : "(none)";
+  }
+  function caseHtml(q) {
+    var c = q.c && window.CASES && window.CASES[q.c];
+    return c ? "<div class='card case'><b>Case study: " + esc(c.title) + "</b><div class='q' style='font-size:.95rem'>" + esc(c.text) + "</div></div>" : "";
+  }
+  function mockPool() {
+    // 46 stand-alone questions + one complete case study (like the real exam mix)
+    var ids = Object.keys(window.CASES || {}), caseQs = [];
+    if (ids.length) {
+      var pick = ids[Math.floor(Math.random() * ids.length)];
+      caseQs = Q.filter(function (q) { return q.c === pick; });
+    }
+    var rest = shuffle(Q.filter(function (q) { return !q.c; })).slice(0, MOCK_SIZE - caseQs.length);
+    return rest.concat(caseQs);   // case questions last, in their written order
+  }
   function fmt(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
     return m + ":" + (s < 10 ? "0" : "") + s;
@@ -120,7 +157,7 @@
       start("practice", pool);
     };
     document.getElementById("startMock").onclick = function () {
-      start("mock", shuffle(Q).slice(0, MOCK_SIZE));
+      start("mock", mockPool());
     };
     document.getElementById("revWrong").onclick = function () {
       start("practice", shuffle(Q.filter(function (q) { return weak.indexOf(q.id) >= 0; })));
@@ -139,7 +176,8 @@
     state = {
       mode: mode, i: 0,
       items: pool.map(function (q) {
-        return { q: q, order: shuffle(q.o.map(function (_, k) { return k; })), picked: [], done: false };
+        var n = q.o ? q.o.length : 0;
+        return { q: q, order: shuffle(Array.apply(null, Array(n)).map(function (_, k) { return k; })), picked: [], done: false };
       }),
       deadline: mode === "mock" ? Date.now() + MOCK_MINUTES * 60000 : null
     };
@@ -155,41 +193,65 @@
     render();
   }
 
+  function hint(q) {
+    if (q.type === "order") return "Click the steps in the correct order (click a chosen step again to remove it).";
+    if (q.type === "yesno") return "For each statement choose Yes or No.";
+    return q.a.length > 1 ? "Select all that apply (" + q.a.length + " correct)." : "Select one answer.";
+  }
+
+  function optionsHtml(it, mock) {
+    var q = it.q, show = it.done && !mock, h = "";
+    if (q.type === "yesno") {
+      h += "<table>";
+      q.s.forEach(function (s, i) {
+        var v = it.picked[i];
+        h += "<tr><td>" + esc(s.t) + (show ? " <span class='" + (v === s.a ? "pass" : "fail") + "'>&nbsp;(" + (s.a ? "Yes" : "No") + ")</span>" : "") + "</td><td style='white-space:nowrap'>" +
+          ["Yes", "No"].map(function (lbl) {
+            var val = lbl === "Yes", cls = "opt yn" + (v === val ? " sel" : "");
+            if (show && v === val) cls += (v === s.a) ? " ok" : " bad";
+            return "<button class='" + cls + "' style='display:inline-block;width:auto;margin:0 4px' data-s='" + i + "' data-v='" + (val ? 1 : 0) + "'" + (show ? " disabled" : "") + ">" + lbl + "</button>";
+          }).join("") + "</td></tr>";
+      });
+      return h + "</table>";
+    }
+    it.order.forEach(function (orig, pos) {
+      var cls = "opt", at = it.picked.indexOf(orig), sel = at >= 0, label = String.fromCharCode(65 + pos) + ".";
+      if (q.type === "order") label = sel ? (at + 1) + "." : "&middot;";
+      if (sel) cls += " sel";
+      if (show && q.type !== "order") {
+        var right = q.a.indexOf(orig) >= 0;
+        if (right && sel) cls += " ok"; else if (right) cls += " miss"; else if (sel) cls += " bad";
+      }
+      h += "<button class='" + cls + "' data-o='" + orig + "'" + (show ? " disabled" : "") + ">" +
+        "<span class='k'>" + label + "</span><span>" + esc(q.o[orig]) + "</span></button>";
+    });
+    return h;
+  }
+
   function render() {
-    var it = state.items[state.i], q = it.q, multi = q.a.length > 1, mock = state.mode === "mock";
+    var it = state.items[state.i], q = it.q, mock = state.mode === "mock";
     var pct = Math.round((state.i / state.items.length) * 100);
     var p = progress();
 
     var h = "<div class='row between'><button id='quit'>&larr; Quit</button>" +
       (mock ? "<span class='timer' id='timer'>" + fmt(Math.max(0, Math.round((state.deadline - Date.now()) / 1000))) + "</span>" : "") +
       "<span class='muted'>" + (state.i + 1) + " / " + state.items.length + "</span></div>" +
-      "<div class='bar' style='margin:10px 0'><i style='width:" + pct + "%'></i></div>" +
+      "<div class='bar' style='margin:10px 0'><i style='width:" + pct + "%'></i></div>" + caseHtml(q) +
       "<div class='card'><div><span class='tag'>" + esc(window.DOMAINS[q.d]) + "</span><span class='tag'>" + esc(q.t) + "</span></div>" +
-      "<div class='q'>" + esc(q.q) + "</div>" +
-      "<div class='muted'>" + (multi ? "Select all that apply (" + q.a.length + " correct)." : "Select one answer.") + "</div>";
-
-    it.order.forEach(function (orig, pos) {
-      var cls = "opt", sel = it.picked.indexOf(orig) >= 0;
-      if (sel) cls += " sel";
-      if (it.done && !mock) {
-        var right = q.a.indexOf(orig) >= 0;
-        if (right && sel) cls += " ok"; else if (right) cls += " miss"; else if (sel) cls += " bad";
-      }
-      h += "<button class='" + cls + "' data-o='" + orig + "'" + (it.done && !mock ? " disabled" : "") + ">" +
-        "<span class='k'>" + String.fromCharCode(65 + pos) + ".</span><span>" + esc(q.o[orig]) + "</span></button>";
-    });
+      "<div class='q'>" + esc(q.q) + "</div><div class='muted'>" + hint(q) + "</div>" + optionsHtml(it, mock);
 
     if (it.done && !mock) {
-      var ok = sameSet(it.picked, q.a);
+      var ok = isCorrect(q, it.picked);
       h += "<div class='feedback " + (ok ? "ok" : "bad") + "'><b>" + (ok ? "Correct." : "Not quite.") + "</b> " +
-        esc(q.e) + "<div class='muted' style='margin-top:6px'><a target='_blank' rel='noopener' href='" +
+        (!ok && q.type === "order" ? "Correct order: " + correctText(q) + ". " : "") + esc(q.e) +
+        "<div class='muted' style='margin-top:6px'><a target='_blank' rel='noopener' href='" +
         docsLink(q) + "'>Search Microsoft Learn for this topic</a></div></div>";
     }
 
     h += "</div><div class='row between'>" +
       "<span class='row'><button id='prev'" + (state.i === 0 ? " disabled" : "") + ">Previous</button>" +
       "<button id='flag'>" + (p.flags[q.id] ? "Unflag" : "Flag") + "</button></span><span class='row'>";
-    if (!mock && !it.done) h += "<button class='primary' id='check'" + (it.picked.length ? "" : " disabled") + ">Check answer</button>";
+    if (!mock && !it.done) h += "<button class='primary' id='check'" + (isAnswered(it) ? "" : " disabled") + ">Check answer</button>";
     if (state.i < state.items.length - 1) h += "<button class='primary' id='next'>Next</button>";
     else h += "<button class='primary' id='finish'>" + (mock ? "Finish exam" : "Finish") + "</button>";
     h += "</span></div>";
@@ -199,23 +261,30 @@
     document.getElementById("quit").onclick = function () {
       if (confirm("Quit this session? Your answers so far in practice mode stay saved.")) home();
     };
-    Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+    Array.prototype.forEach.call(app.querySelectorAll(".opt:not(.yn)"), function (b) {
       b.onclick = function () {
         if (it.done && !mock) return;
         var o = parseInt(b.getAttribute("data-o"), 10), at = it.picked.indexOf(o);
-        if (multi) { if (at >= 0) it.picked.splice(at, 1); else it.picked.push(o); }
+        if (q.type === "order" || q.a.length > 1) { if (at >= 0) it.picked.splice(at, 1); else it.picked.push(o); }
         else it.picked = [o];
+        render();
+      };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll(".yn"), function (b) {
+      b.onclick = function () {
+        if (it.done && !mock) return;
+        it.picked[parseInt(b.getAttribute("data-s"), 10)] = b.getAttribute("data-v") === "1";
         render();
       };
     });
     var $ = function (id) { return document.getElementById(id); };
     if ($("check")) $("check").onclick = function () {
-      it.done = true; record(q.id, sameSet(it.picked, q.a)); render();
+      it.done = true; record(q.id, isCorrect(q, it.picked)); render();
     };
     if ($("prev")) $("prev").onclick = function () { state.i--; render(); };
     if ($("next")) $("next").onclick = function () { state.i++; render(); };
     if ($("finish")) $("finish").onclick = function () {
-      var open = state.items.filter(function (x) { return !x.picked.length; }).length;
+      var open = state.items.filter(function (x) { return !isAnswered(x); }).length;
       if (open && !confirm(open + " question(s) unanswered. Finish anyway?")) return;
       finish();
     };
@@ -229,9 +298,8 @@
     stopTimer();
     var mock = state.mode === "mock", right = 0, per = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
     state.items.forEach(function (it) {
-      var ok = sameSet(it.picked, it.q.a);
+      var ok = isCorrect(it.q, it.picked);
       if (mock) record(it.q.id, ok);                       // practice already recorded on "Check"
-      else if (!it.done) { /* skipped in practice: not counted */ }
       if (ok) right++;
       per[it.q.d][1]++; if (ok) per[it.q.d][0]++;
     });
@@ -248,15 +316,14 @@
         return "<tr><td>" + esc(window.DOMAINS[d]) + "</td><td>" + per[d][0] + " / " + per[d][1] + "</td></tr>";
       }).join("") + "</table></div>";
 
-    var wrong = state.items.filter(function (it) { return !sameSet(it.picked, it.q.a); });
+    var wrong = state.items.filter(function (it) { return !isCorrect(it.q, it.picked); });
     if (wrong.length) {
       h += "<h2>Review (" + wrong.length + " to look at)</h2>";
       wrong.forEach(function (it) {
         var q = it.q;
-        h += "<div class='card'><div><span class='tag'>" + esc(q.t) + "</span></div><div class='q'>" + esc(q.q) + "</div>" +
-          "<div><b>Correct:</b> " + q.a.map(function (k) { return esc(q.o[k]); }).join(" &nbsp;|&nbsp; ") + "</div>" +
-          "<div class='muted'><b>Your answer:</b> " +
-          (it.picked.length ? it.picked.map(function (k) { return esc(q.o[k]); }).join(" | ") : "(none)") + "</div>" +
+        h += caseHtml(q) + "<div class='card'><div><span class='tag'>" + esc(q.t) + "</span></div><div class='q'>" + esc(q.q) + "</div>" +
+          "<div><b>Correct:</b> " + correctText(q) + "</div>" +
+          "<div class='muted'><b>Your answer:</b> " + pickedText(q, it.picked) + "</div>" +
           "<div style='margin-top:6px'>" + esc(q.e) + "</div>" +
           "<div class='muted'><a target='_blank' rel='noopener' href='" + docsLink(q) + "'>Search Microsoft Learn</a></div></div>";
       });
