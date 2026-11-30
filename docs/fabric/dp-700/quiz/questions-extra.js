@@ -185,4 +185,30 @@ window.QUESTIONS = window.QUESTIONS.concat([
   q:"OneLake security (data access roles) is mainly useful for which users, because the others already have broad data access through their workspace role?",
   o:["Viewers and users who only have item-level Read permission","Workspace Admins","Workspace Members","Workspace Contributors"], a:[0],
   e:"Admins, Members and Contributors already have data access through their workspace role; OneLake security restricts what Viewers and item-level readers can see." }
+
+/* ----------------------------- SQL database projects (CI for warehouses) ----------------------------- */
+,
+{ d:1, t:"Database projects",
+  q:"A pull request renames a column that a view in your warehouse's SDK-style SQL project still uses. The CI pipeline must fail this pull request before anything is deployed, and the build agent has no credentials for any warehouse. Which step does that?",
+  o:["dotnet build on the SQL project","sqlpackage /Action:Publish against the dev warehouse","sqlpackage /Action:Script against the dev warehouse","A manual SELECT from the view in the SQL editor"], a:[0],
+  e:"Building the project validates the relationships between objects (a view cannot reference a column that does not exist in the project) and needs no database. Publish and Script compare the project with a target, so they are deployment steps, not the offline validation step." },
+{ d:1, t:"Database projects",
+  q:"What is the output artifact of building an SDK-style SQL database project?",
+  o:["A .dacpac file","A .bacpac file that contains the table data","A T-SQL script with the differences to a target","A publish profile (.publish.xml)"], a:[0],
+  e:"The build produces a .dacpac (by default under bin/Debug): a compiled, declarative model of the schema that SqlPackage or other tools can later deploy." },
+{ d:1, t:"Database projects",
+  q:"Which SqlPackage action only GENERATES a T-SQL script of the changes needed to bring a target to the state described by the .dacpac, without applying them?",
+  o:["Script","Publish","Extract","Export"], a:[0],
+  e:"Script writes the incremental update script. Publish generates the same change set and executes it. Extract creates a .dacpac from an existing database, and Export creates a .bacpac that includes data." },
+{ d:1, t:"Database projects", type:"yesno",
+  q:"For each statement about SQL database projects for a Fabric warehouse, choose Yes or No.",
+  s:[{t:"dotnet build checks that objects only reference tables and columns that exist in the project.", a:true},
+     {t:"dotnet build deploys the changes to the warehouse.", a:false},
+     {t:"sqlpackage /Action:Publish calculates the difference between the .dacpac and the target and applies it.", a:true},
+     {t:"Only SDK-style SQL projects are supported for Fabric Data Warehouse.", a:true}],
+  e:"Build = validate + create the .dacpac. Publish = compare with a target and apply. Fabric Data Warehouse supports only SDK-style (Microsoft.Build.Sql) projects." },
+{ d:1, t:"Database projects", type:"order",
+  q:"Put the steps of a warehouse CI/CD flow based on a SQL database project in the correct order.",
+  o:["Change the object definitions (.sql files) in the project and commit","Run dotnet build to validate the project and create the .dacpac","Generate the deployment script (or report) against the target warehouse and review it","Publish the .dacpac to the target warehouse"], 
+  e:"Validate first (cheap, offline), then compare with the target and review the change set, and only then apply it." }
 ]);

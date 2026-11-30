@@ -70,6 +70,48 @@
     var c = q.c && window.CASES && window.CASES[q.c];
     return c ? "<div class='card case'><b>Case study: " + esc(c.title) + "</b><div class='q' style='font-size:.95rem'>" + esc(c.text) + "</div></div>" : "";
   }
+  // ---- docs links, hints and per-option explanations ----
+  // window.WHY_LIST entries: [question-text prefix, reasons aligned with q.o (or q.s / ordered steps)]
+  function whyFor(q) {
+    var l = window.WHY_LIST || [];
+    for (var i = 0; i < l.length; i++) { if (q.q.indexOf(l[i][0]) === 0) return l[i][1]; }
+    return null;
+  }
+  function docsFor(q) {
+    var l = (window.DOCS && window.DOCS[q.t]) || [];
+    return (q.l || []).concat(l);
+  }
+  function docsHtml(q, title) {
+    var l = docsFor(q);
+    if (!l.length) return "";
+    return "<div class='docs'><b>" + title + "</b><ul>" + l.map(function (d) {
+      return "<li><a target='_blank' rel='noopener' href='" + esc(d.u) + "'>" + esc(d.t) + "</a></li>";
+    }).join("") + "</ul></div>";
+  }
+  function hintHtml(q) {
+    return "<div class='hint'>" + (q.h ? "<div>" + esc(q.h) + "</div>" : "") +
+      (docsFor(q).length ? docsHtml(q, "Read before you answer:") : "<div class='muted'>No docs linked for this topic.</div>") + "</div>";
+  }
+  // order = display order of option indexes (practice) or null for the written order
+  function whyHtml(q, order) {
+    var w = whyFor(q);
+    if (!w) return "";
+    var h = "<div class='why'><b>Why, option by option</b><ul>";
+    if (q.type === "yesno") {
+      q.s.forEach(function (s, i) {
+        h += "<li><b>" + esc(s.t) + "</b> &rarr; <b>" + (s.a ? "Yes" : "No") + "</b>. " + esc(w[i] || "") + "</li>";
+      });
+    } else if (q.type === "order") {
+      q.o.forEach(function (x, i) { h += "<li><b>" + (i + 1) + ". " + esc(x) + "</b> &ndash; " + esc(w[i] || "") + "</li>"; });
+    } else {
+      (order || q.o.map(function (_, k) { return k; })).forEach(function (k) {
+        var right = q.a.indexOf(k) >= 0;
+        h += "<li><span class='" + (right ? "pass" : "fail") + "'>" + (right ? "&#10003; correct" : "&#10007; wrong") + "</span> " +
+          "<b>" + esc(q.o[k]) + "</b><br>" + esc(w[k] || "") + "</li>";
+      });
+    }
+    return h + "</ul></div>";
+  }
   function mockPool() {
     // 46 stand-alone questions + one complete case study (like the real exam mix)
     var ids = Object.keys(window.CASES || {}), caseQs = [];
@@ -83,10 +125,6 @@
   function fmt(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
     return m + ":" + (s < 10 ? "0" : "") + s;
-  }
-  function docsLink(q) {
-    return "https://learn.microsoft.com/en-us/search/?terms=" +
-      encodeURIComponent("Microsoft Fabric " + q.t) + "&scope=Fabric";
   }
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
 
@@ -240,17 +278,18 @@
       "<div class='card'><div><span class='tag'>" + esc(window.DOMAINS[q.d]) + "</span><span class='tag'>" + esc(q.t) + "</span></div>" +
       "<div class='q'>" + esc(q.q) + "</div><div class='muted'>" + hint(q) + "</div>" + optionsHtml(it, mock);
 
+    if (!mock && !it.done && it.hint) h += hintHtml(q);
     if (it.done && !mock) {
       var ok = isCorrect(q, it.picked);
       h += "<div class='feedback " + (ok ? "ok" : "bad") + "'><b>" + (ok ? "Correct." : "Not quite.") + "</b> " +
         (!ok && q.type === "order" ? "Correct order: " + correctText(q) + ". " : "") + esc(q.e) +
-        "<div class='muted' style='margin-top:6px'><a target='_blank' rel='noopener' href='" +
-        docsLink(q) + "'>Search Microsoft Learn for this topic</a></div></div>";
+        whyHtml(q, it.order) + docsHtml(q, "Read more in the docs:") + "</div>";
     }
 
     h += "</div><div class='row between'>" +
       "<span class='row'><button id='prev'" + (state.i === 0 ? " disabled" : "") + ">Previous</button>" +
       "<button id='flag'>" + (p.flags[q.id] ? "Unflag" : "Flag") + "</button></span><span class='row'>";
+    if (!mock && !it.done) h += "<button id='hintBtn'>" + (it.hint ? "Hide hint" : "Hint") + "</button>";
     if (!mock && !it.done) h += "<button class='primary' id='check'" + (isAnswered(it) ? "" : " disabled") + ">Check answer</button>";
     if (state.i < state.items.length - 1) h += "<button class='primary' id='next'>Next</button>";
     else h += "<button class='primary' id='finish'>" + (mock ? "Finish exam" : "Finish") + "</button>";
@@ -281,6 +320,7 @@
     if ($("check")) $("check").onclick = function () {
       it.done = true; record(q.id, isCorrect(q, it.picked)); render();
     };
+    if ($("hintBtn")) $("hintBtn").onclick = function () { it.hint = !it.hint; render(); };
     if ($("prev")) $("prev").onclick = function () { state.i--; render(); };
     if ($("next")) $("next").onclick = function () { state.i++; render(); };
     if ($("finish")) $("finish").onclick = function () {
@@ -324,8 +364,7 @@
         h += caseHtml(q) + "<div class='card'><div><span class='tag'>" + esc(q.t) + "</span></div><div class='q'>" + esc(q.q) + "</div>" +
           "<div><b>Correct:</b> " + correctText(q) + "</div>" +
           "<div class='muted'><b>Your answer:</b> " + pickedText(q, it.picked) + "</div>" +
-          "<div style='margin-top:6px'>" + esc(q.e) + "</div>" +
-          "<div class='muted'><a target='_blank' rel='noopener' href='" + docsLink(q) + "'>Search Microsoft Learn</a></div></div>";
+          "<div style='margin-top:6px'>" + esc(q.e) + "</div>" + whyHtml(q, null) + docsHtml(q, "Read more in the docs:") + "</div>";
       });
     }
     h += "<div class='row'><button class='primary' id='home'>Back to menu</button></div>";

@@ -75,7 +75,9 @@ A lakehouse **SQL analytics endpoint is read-only** for tables - change data wit
 | Isolated feature work | Branch-out to a feature workspace |
 | Promote Dev -> Test -> Prod | Deployment pipelines + deployment rules |
 | Per-stage parameters | Variable library |
-| Warehouse schema as code | Database project (.dacpac) |
+| Warehouse schema as code | Database project (.dacpac) - see [SQL Database Projects](database-projects.md) |
+| Validate a project offline + create the artifact | `dotnet build` (no database connection) |
+| Compare project with a warehouse | `SqlPackage` Publish / Script / DeployReport (need a target) |
 
 ## Monitoring map
 

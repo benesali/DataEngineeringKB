@@ -38,3 +38,8 @@ th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); 
 .timer.low { color:var(--bad); }
 label.chk { display:flex; gap:8px; align-items:center; margin:4px 0; }
 a { color:var(--accent); }
+.hint { margin:10px 0; padding:10px 12px; border:1px dashed var(--warn); border-radius:8px; }
+.docs ul, .why ul { margin:.3em 0 .2em 1.1em; padding:0; }
+.why { margin-top:10px; font-size:.93rem; }
+.why li { margin:.45em 0; }
+.docs { margin-top:10px; font-size:.93rem; }

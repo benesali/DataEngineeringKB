@@ -10,6 +10,8 @@
 - **Practice mode** - choose skill areas and a number of questions; instant feedback, explanation, and a Microsoft Learn search link per topic.
 - **Mock exam** - 50 questions (46 stand-alone + one complete 4-question case study), 100-minute timer, no feedback until the end. Readiness target: 80 % (see the note on scoring below).
 - **Exam-style formats** - single choice, multiple select, ordering (put the steps in sequence), yes/no statement tables, code completion and case studies with a shared scenario.
+- **Hint** (practice mode) - opens the Microsoft documentation for the topic before you answer.
+- **Explanations** - after you check an answer you get the reason for **every** option (why it is right or wrong) and links to the docs.
 - **Review** - retry the questions you last got wrong, or the ones you flagged.
 - **Progress** is stored in your browser (`localStorage`) only. Nothing is sent anywhere.
 - Answer options are shuffled on every run. Some questions are "select all that apply".
