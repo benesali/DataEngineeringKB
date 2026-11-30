@@ -1,7 +1,7 @@
 /*
  * DP-700 practice questions - batch 2: ordering, yes/no statement tables, code completion,
- * case studies and coverage gaps. All original; facts checked against the official
- * Microsoft Fabric documentation (MicrosoftDocs/fabric-docs, CC BY 4.0).
+ * case studies and coverage gaps. All original. Fabric-specific facts were checked against the
+ * official documentation (MicrosoftDocs/fabric-docs, CC BY 4.0); see resources.md for what was NOT verified.
  * Same fields as questions.js, plus:
  *   type:"order"  - o[] is listed in the CORRECT order (the app shuffles it)
  *   type:"yesno"  - s:[{t:"statement", a:true|false}]
@@ -210,5 +210,9 @@ window.QUESTIONS = window.QUESTIONS.concat([
 { d:1, t:"Database projects", type:"order",
   q:"Put the steps of a warehouse CI/CD flow based on a SQL database project in the correct order.",
   o:["Change the object definitions (.sql files) in the project and commit","Run dotnet build to validate the project and create the .dacpac","Generate the deployment script (or report) against the target warehouse and review it","Publish the .dacpac to the target warehouse"], 
-  e:"Validate first (cheap, offline), then compare with the target and review the change set, and only then apply it." }
+  e:"Validate first (cheap, offline), then compare with the target and review the change set, and only then apply it." },
+{ d:3, t:"Direct Lake",
+  q:"With Direct Lake on SQL analytics endpoints, which situation makes queries fall back to DirectQuery mode?",
+  o:["The semantic model reads from a SQL view of the SQL analytics endpoint","The Delta table was compacted with OPTIMIZE","The Delta table was written with V-Order","The semantic model was refreshed after the last data load"], a:[0],
+  e:"Direct Lake on SQL analytics endpoints falls back to DirectQuery when it cannot load the data directly from a Delta table - for example when the source is a SQL view, or when the warehouse uses SQL-based granular access control. Table maintenance and refreshes do not cause fallback." }
 ]);

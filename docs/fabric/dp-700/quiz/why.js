@@ -100,11 +100,11 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Azure Key Vault stores secrets and keys, not labels.",
  "Conditional Access controls sign-in conditions, not data classification.",
  "Capacity settings define compute, not labels."]],
-["Which TWO endorsement levels exist", [
- "Promoted is an endorsement level.",
- "Certified is an endorsement level and is given by authorized reviewers.",
- "'Verified' is not an endorsement level.",
- "'Approved' is not an endorsement level."]],
+["Which TWO of these are endorsement badges", [
+ "Promoted is an endorsement badge, set by the item creators when an item is ready for sharing and reuse.",
+ "Certified is an endorsement badge and is set by an organization-authorized reviewer.",
+ "'Verified' is not an endorsement badge; the three badges are Promoted, Certified and Master data.",
+ "'Approved' is not an endorsement badge; the three badges are Promoted, Certified and Master data."]],
 ["You need to copy files from SFTP, branch on a condition", [
  "A notebook is for code-based transformation; control flow, loops and notifications are pipeline features.",
  "A data pipeline is the orchestration item: Copy, If/Switch, ForEach and notification activities.",

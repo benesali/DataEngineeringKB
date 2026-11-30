@@ -105,11 +105,11 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Disabling checkpoints harms fault tolerance and doesn't fix file sizes.",
  "A broadcast join is a join strategy.",
  "Dynamic allocation adjusts executors, not file sizes."]],
-["A Direct Lake semantic model is slow and sometimes falls back", [
- "Many small files hurt Direct Lake; OPTIMIZE restores efficient file sizes.",
- "A missing sensitivity label doesn't affect performance.",
- "A shortcut to S3 isn't the typical addressable cause here.",
- "The number of workspace members doesn't affect query speed."]],
+["A Direct Lake semantic model refresh (framing)", [
+ "OPTIMIZE compacts the small files; framing can fail when a table has too many Parquet files (for example more than 10,000).",
+ "A sensitivity label classifies the model and has no effect on file counts or performance.",
+ "A shortcut to S3 adds another storage location and does not fix a fragmented table.",
+ "Workspace membership has no effect on framing or query speed."]],
 ["A ForEach activity loops over 200 tables", [
  "Turning off Sequential and raising the batch count runs iterations in parallel (up to 50).",
  "A Wait activity only adds delay.",
@@ -171,10 +171,10 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Pruning avoids reading all files.",
  "Partitioning has nothing to do with encryption."]],
 ["When is partitioning a Delta table NOT recommended?", [
- "Small tables or high-cardinality columns create many tiny files and overhead.",
- "Very large tables filtered by a low-cardinality column are a good fit.",
- "Date columns are a typical partition choice for large tables.",
- "Append-only logs partitioned by date are typical."]],
+ "Small tables or high-cardinality columns create many tiny files and metadata overhead, so partitioning is not recommended there.",
+ "A very large table with big partitions that queries always filter on is a good fit for partitioning.",
+ "Large partitions on a low-cardinality column that queries filter on are a good fit.",
+ "A coarse date partition with each partition well over 1 GB is acceptable; the docs advise caution with date columns and about 1 GB or more per partition."]],
 ["A scheduled semantic model refresh failed overnight", [
  "The refresh history of the model (and the Monitor hub) lists each attempt with status and error.",
  "Azure activity logs are not where Fabric refresh errors are shown.",

@@ -32,7 +32,9 @@ The course is organised in five blocks, which mirror the exam:
 ## How the questions in this knowledge base were built
 
 - Written from the official skills outline - no exam dumps, no copied questions.
-- Facts (limits, defaults, role capabilities, command names) were checked against the official documentation repository [MicrosoftDocs/fabric-docs](https://github.com/MicrosoftDocs/fabric-docs) (CC BY 4.0). Where the docs did not confirm a detail, the detail was removed from the question.
+- Fabric-specific facts were checked against the official documentation repository [MicrosoftDocs/fabric-docs](https://github.com/MicrosoftDocs/fabric-docs) (CC BY 4.0) and the SQL/Kusto/Stream Analytics reference pages. An audit on 30 Nov 2026 found and fixed three errors (Direct Lake fallback cause, number of endorsement badges, date-partitioning advice).
+- **Not verified against a docs page** (general knowledge, check if in doubt): the pipeline dependency names On success / On fail / On completion / On skip, generic Spark behaviour (broadcast join, data skew, AQE, `cache()`), Delta `MERGE` / `mergeSchema` syntax, Kusto `has` vs `contains`, dimensional-modelling practice (SCD2, inferred members) and the invented case-study scenarios.
+- Microsoft's own practice assessment remains the reference for exam difficulty and wording.
 - Topic coverage was cross-checked against the topic list of [kengio/dp-700-study-guide](https://github.com/kengio/dp-700-study-guide) (MIT licence, community, not affiliated with Microsoft) to find gaps.
 - Of the many DP-700 repositories on GitHub, only a few carry an open licence (kengio: MIT; Microsoft's own labs [MicrosoftLearning/mslearn-fabric](https://github.com/MicrosoftLearning/mslearn-fabric): MIT). Most have no licence file, which means all rights reserved - they are linked but not reused.
 

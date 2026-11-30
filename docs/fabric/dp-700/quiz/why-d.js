@@ -193,6 +193,11 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "A .bacpac is produced by Export and includes data.",
  "A difference script is produced by SqlPackage Script, not by the build.",
  "A publish profile is an input file that stores publish options."]],
+["With Direct Lake on SQL analytics endpoints, which situation", [
+ "A SQL view cannot be loaded directly from a Delta table, so queries fall back to DirectQuery.",
+ "OPTIMIZE keeps the table a normal Delta table; it improves, not triggers, fallback.",
+ "V-Order is a Parquet layout optimization that Direct Lake likes; it does not cause fallback.",
+ "Refreshing (framing) the model is normal operation and does not cause fallback."]],
 ["Which SqlPackage action only GENERATES a T-SQL script", [
  "Script creates the incremental T-SQL update script without applying it.",
  "Publish generates and executes the changes.",
