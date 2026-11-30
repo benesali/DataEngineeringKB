@@ -89,7 +89,7 @@ A lakehouse **SQL analytics endpoint is read-only** for tables - change data wit
 | Slow warehouse queries | `queryinsights.*` views |
 | Eventhouse ingestion problems | `.show ingestion failures` |
 | Spark stage skew / spill | Spark UI / history server |
-| Alert on data or failures | Activator; pipeline `On fail` + Outlook/Teams activity |
+| Alert on data or failures | Activator; pipeline `On failure` + Outlook/Teams activity |
 
 ## Optimization map
 

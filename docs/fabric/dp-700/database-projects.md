@@ -33,7 +33,7 @@ The build **validates references**. If a pull request renames a table column but
 | `Publish` | Compares the .dacpac with the target, **generates the changes and executes them** | Yes |
 | `Script` | Same comparison, but only **writes the T-SQL update script**; nothing is changed | Yes |
 | `DeployReport` | Writes an XML **report** of what a publish would change | Yes |
-| `Extract` | Creates a .dacpac **from an existing database** (reverse direction) | The database is the source |
+| `Extract` | Creates a .dacpac **from an existing database** (reverse direction; schema, optionally data) | The database is the source |
 | `Export` | Creates a **.bacpac** (schema **and data**) | The database is the source |
 
 "Needs a target" means: the action's whole purpose is to *compare the project with something that already exists* (normally the live warehouse). The build has nothing to compare - it only looks at the source.
@@ -50,7 +50,7 @@ The build **validates references**. If a pull request renames a table column but
 - "Validate the project **without connecting to a database** and create an artifact" -> **`dotnet build`**. Publish, Script and DeployReport all compare against a target.
 - "Generate a script but **do not change** the warehouse" -> `Script` (Publish would execute it).
 - "Create a .dacpac **from an existing** warehouse" -> `Extract` (or *Create project from database* in VS Code).
-- A .dacpac holds **schema only**; a .bacpac holds schema **and data**.
+- A .dacpac is a **schema** package (data can be added only if you ask for it when extracting); a .bacpac holds schema **and data** by default.
 - Fabric Data Warehouse: **SDK-style projects only**.
 - Git integration for a warehouse commits the warehouse as a database project too, so the same project can be built in CI.
 
@@ -62,5 +62,6 @@ Open the [practice quiz](practice-quiz.md) and choose the *Database projects* qu
 
 - [Develop warehouse projects in Visual Studio Code (Fabric docs)](https://learn.microsoft.com/en-us/fabric/data-warehouse/develop-warehouse-project)
 - [What are SQL database projects?](https://learn.microsoft.com/en-us/sql/tools/sql-database-projects/sql-database-projects)
+- [SqlPackage actions overview (Publish, Script, DeployReport, Extract, Export)](https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage)
 - [SqlPackage Publish](https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-publish) and [SqlPackage Script](https://learn.microsoft.com/en-us/sql/tools/sqlpackage/sqlpackage-script)
 - [Source control for Fabric Data Warehouse](https://learn.microsoft.com/en-us/fabric/data-warehouse/git-integration)

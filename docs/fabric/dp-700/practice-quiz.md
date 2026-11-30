@@ -18,9 +18,13 @@
 
 ## About the pass mark
 
-The real exam is scored on a scale of 1-1000 and **700 is the passing score**. Microsoft does not publish how many
-percent of the questions that is - it depends on the question mix and difficulty, so a fixed percentage such as 70 % or 85 %
-is only a rule of thumb. The quiz therefore shows an 80 % **readiness target** for the mock exam, not a pass/fail prediction.
+The real exam is scored on a scale of 1-1000 and **700 is the passing score**. According to the
+[official scoring page](https://learn.microsoft.com/en-us/credentials/certifications/exam-scoring-reports), a scaled score
+"may not equal 70% of the points" and depends on the difficulty of the questions, so a fixed percentage is only a rule of thumb.
+The quiz therefore shows an 80 % **readiness target** for the mock exam, not a pass/fail prediction.
+
+Two more facts from the same page: there is **no penalty for guessing** (answer every question), and some questions are
+not scored (you won't know which).
 
 ## Run it offline
 

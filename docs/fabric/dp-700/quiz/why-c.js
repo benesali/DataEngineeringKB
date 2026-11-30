@@ -26,7 +26,7 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Git is source control.",
  "Dataflow Gen2 is a data preparation tool, not an alerting service."]],
 ["In a pipeline you want to send an e-mail only when a Copy", [
- "Connecting the Outlook/Teams activity with the On fail path runs it only when the Copy fails.",
+ "Connecting the Outlook/Teams activity with the On failure path runs it only when the Copy fails.",
  "Setting retry to 0 only disables retries.",
  "A Lookup after On success would run when the copy succeeds - the opposite.",
  "A tumbling window is a trigger concept and doesn't add failure notifications."]],
@@ -37,7 +37,7 @@ window.WHY_LIST = (window.WHY_LIST || []).concat([
  "Disabling staging doesn't address transient network timeouts."]],
 ["A cleanup activity must run after a Copy activity", [
  "On success runs only if the copy succeeded.",
- "On fail runs only if the copy failed.",
+ "On failure runs only if the copy failed.",
  "On completion runs after the activity ends, whether it succeeded or failed.",
  "On skip runs only if the previous activity was skipped."]],
 ["A scheduled Dataflow Gen2 refresh fails with a credentials error", [
