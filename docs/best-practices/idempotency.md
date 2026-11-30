@@ -143,6 +143,31 @@ Combined with an **idempotent MERGE** at the target, re-processing overlapping d
 
 **Store watermarks in a durable, backed-up table** — not in a file on the lakehouse where it can be accidentally deleted with the table it tracks.
 
+## Banking example: posting payments safely
+
+Payment systems **redeliver** messages: a file is sent twice, a broker replays after a failure, a settlement correction arrives days later. A load that is not idempotent double-counts money. A fictional bank (*Northwind Bank*) loads payments like this:
+
+```sql
+-- One row per payment_id, no matter how often the same delivery is processed
+MERGE INTO silver.payment AS t
+USING staging.payment AS s
+   ON t.payment_id = s.payment_id
+WHEN MATCHED AND s.source_version > t.source_version THEN
+     UPDATE SET status = s.status, settled_amount = s.settled_amount,
+                source_version = s.source_version, updated_at = CURRENT_TIMESTAMP
+WHEN NOT MATCHED THEN
+     INSERT (payment_id, account_id, amount, currency_code, status, source_version, created_at)
+     VALUES (s.payment_id, s.account_id, s.amount, s.currency_code, s.status, s.source_version, CURRENT_TIMESTAMP);
+```
+
+Rules that make this safe:
+
+- **A stable business identifier** (`payment_id`, not a row number) is the merge key.
+- **A version or sequence number from the source** (`source_version`) decides whether an incoming row is newer. A replay of an old message does nothing.
+- **Reversals and chargebacks are separate rows** that reference the original `payment_id`; the original is never updated or deleted, so the ledger is auditable.
+- **Control totals** (row count and sum of amounts per business date) are compared with the source after every run; see [Data Quality](data-quality.md#banking-examples-rules-that-protect-money).
+- **Re-running a business date must give the same result.** Test it: run the load twice and compare checksums.
+
 ## Exactly-once in Spark Structured Streaming
 
 Spark Streaming provides at-least-once by default. The checkpoint directory stores:

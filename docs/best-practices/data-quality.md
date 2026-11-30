@@ -213,6 +213,57 @@ print(results.success)  # True if all expectations passed
 
 GX integrates with Airflow, dbt, and Spark — run validations as a step in the pipeline before writing to the target.
 
+## Banking examples: rules that protect money
+
+Financial data has rules that are cheap to check and very expensive to violate. A fictional bank (*Northwind Bank*) typically automates these checks in the silver layer:
+
+| Rule | Example check | Action on failure |
+|---|---|---|
+| **Format and checksum** | IBAN passes the mod-97 check; BIC has 8 or 11 characters | Quarantine the row |
+| **Reference data** | `currency_code` exists in ISO 4217; `country_code` in ISO 3166 | Quarantine the row |
+| **Balanced ledger** | Per journal entry, total debits = total credits | Fail the load (do not publish) |
+| **Plausible dates** | Booking date not in the future; value date within an allowed distance of booking date | Quarantine the row |
+| **Mandatory customer data** | KYC fields (name, date of birth, residence country) present for active customers | Raise an incident, block onboarding reports |
+| **Uniqueness** | `payment_id` unique per source system | Deduplicate with a documented rule |
+| **Reconciliation** | Row count and total amount per business date equal the source's **control totals** | Fail the load, alert the data owner |
+
+```python
+import re
+
+def iban_is_valid(iban: str) -> bool:
+    """IBAN structure and mod-97 checksum (ISO 13616)."""
+    iban = re.sub(r"\s", "", iban).upper()
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", iban):
+        return False
+    rearranged = iban[4:] + iban[:4]                      # move the first four characters to the end
+    digits = "".join(str(int(ch, 36)) for ch in rearranged)   # letters become numbers: A=10 ... Z=35
+    return int(digits) % 97 == 1
+```
+
+```sql
+-- Balanced-ledger check: every journal entry must have equal debits and credits
+SELECT journal_id
+FROM silver.ledger_line
+GROUP BY journal_id
+HAVING SUM(CASE WHEN debit_credit = 'D' THEN amount ELSE 0 END)
+    <> SUM(CASE WHEN debit_credit = 'C' THEN amount ELSE 0 END);
+
+-- Reconciliation: compare loaded data with the source system's control totals
+SELECT c.business_date,
+       c.row_count    AS expected_rows,    l.row_count    AS loaded_rows,
+       c.total_amount AS expected_amount,  l.total_amount AS loaded_amount
+FROM source_control_totals AS c
+JOIN (SELECT booking_date, COUNT(*) AS row_count, SUM(amount) AS total_amount
+      FROM silver.payment GROUP BY booking_date) AS l
+  ON l.booking_date = c.business_date
+WHERE c.row_count <> l.row_count OR c.total_amount <> l.total_amount;
+```
+
+Two principles from regulated environments:
+
+- **Reject loudly, never silently.** A dropped payment is a reconciliation break that someone finds months later. Quarantine with a reason, count the rejects, and alert when the rate rises.
+- **Keep evidence.** Store the result of every check (rule, run, counts, outcome) so that auditors can see *that* the control ran, not just that the data looks fine.
+
 ## Alerting on DQ failures
 
 DQ failures are only useful if someone is notified quickly. Standard alerting patterns:

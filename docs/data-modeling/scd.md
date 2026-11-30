@@ -162,6 +162,38 @@ This allows queries to choose: join on `CustomerKey` for historical analysis, or
 
 ---
 
+## Banking examples
+
+The examples use a fictional retail bank (*Northwind Bank*). Banks are a good teaching case because regulators ask **"what did we know at the time?"**, which is exactly the question slowly changing dimensions answer.
+
+| Attribute | Typical SCD type | Why |
+|---|---|---|
+| Customer registered address | **Type 2** | Reports and disputes need the address valid when the transaction or contract happened |
+| KYC risk rating (low / medium / high) | **Type 2** | The rating that applied at the time of a payment must be reproducible for audits |
+| Typo in a customer's name corrected | **Type 1** | The old value was an error, not history worth keeping |
+| Product renamed by marketing (same product) | **Type 1** or **Type 3** | History of names is rarely needed; Type 3 keeps one previous name if business wants it |
+| Credit score band, behavioural segment | **Type 4** (mini-dimension) | Changes monthly or faster; putting it in the customer dimension would create a new row for almost every customer every month |
+| Account number format migrated after a system change | **Type 2** on the account dimension, plus a cross-reference of old and new numbers | Both identifiers must resolve to the same account |
+
+### As-at reporting with a Type 2 customer dimension
+
+Preferably the fact table stores the **surrogate key of the dimension version that was valid at booking time**, resolved during the load. For ad-hoc questions you can also join on the validity interval:
+
+```sql
+-- Which risk rating applied to the customer when each payment was booked?
+SELECT p.payment_id,
+       p.booking_date,
+       c.risk_rating
+FROM fact_payment AS p
+JOIN dim_customer AS c
+  ON  c.customer_bk  = p.customer_bk
+  AND p.booking_date >= c.valid_from
+  AND p.booking_date <  c.valid_to;      -- half-open interval: no overlaps, no gaps
+```
+
+!!! warning "Privacy vs. history"
+    Type 2 history keeps personal data for as long as the rows exist. Banks must combine **retention duties** (often many years, depending on jurisdiction) with **erasure and minimisation rules** such as GDPR. Decide per attribute which history is legally required, and keep personal data that is not required out of long-lived history tables.
+
 ## Choosing the right SCD type
 
 | | SCD 0 | SCD 1 | SCD 2 | SCD 3 | SCD 4 | SCD 5 | SCD 6 | SCD 7 |

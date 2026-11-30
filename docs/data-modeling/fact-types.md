@@ -30,6 +30,24 @@ One row per instance of a multi-step process, updated as the process moves throu
 
 Example: FactOrderFulfillment, FactLoanApplication
 
+## Banking examples
+
+The same business can need all three main fact table types. A fictional retail bank (*Northwind Bank*) shows how to choose the **grain**:
+
+| Business question | Fact table type | Grain (one row per...) | Typical measures |
+|---|---|---|---|
+| What happened? Every card payment, transfer, cash withdrawal | **Transaction** | One payment / posting | `amount`, `fee_amount`, `currency_code` |
+| What was the state at the end of each day? Account balances | **Periodic snapshot** | One account per day | `closing_balance`, `available_balance`, `overdraft_limit` |
+| Where is a process? Loan application from request to payout | **Accumulating snapshot** | One loan application | `requested_amount`, `approved_amount`, dates for *submitted*, *scored*, *approved*, *funded*, and lag measures between them |
+| Who was eligible or exposed, even if nothing happened? | **Factless** | One customer per campaign (or per product offer) | none (counts only) |
+
+Design notes for banking facts:
+
+- **Balances are not additive over time.** Summing end-of-day balances over a month is meaningless; average them or take the last value. Mark such measures *semi-additive* in the semantic model.
+- **Keep the transaction and the snapshot pair.** The transaction fact explains *why* the balance moved, the snapshot makes balance queries cheap (see *Snapshot + transaction pair* below).
+- **Use both dates.** Payments have a **booking date** and a **value date** (and often an authorisation date). Model them as role-playing date dimensions; do not choose one and discard the others.
+- **Reversals are new rows**, not updates: a chargeback is a new transaction with a reference to the original, so the ledger stays auditable.
+
 ## Choosing the right type
 
 | | Transaction | Periodic Snapshot | Accumulating Snapshot |

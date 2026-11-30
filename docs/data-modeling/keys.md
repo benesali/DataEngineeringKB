@@ -150,6 +150,24 @@ Downside: the hash is opaque and large (binary(32)). The natural key must be ret
 
 ---
 
+## Banking examples: which identifier is the key?
+
+A bank has several identifiers for "the same" thing, and each has a different lifetime. A fictional bank (*Northwind Bank*) shows why surrogate keys earn their place:
+
+| Identifier | Looks like a key because... | Why it is not safe as the warehouse key |
+|---|---|---|
+| Account number / IBAN | Unique, visible to the customer | Can change in a core-system migration, a merger or a branch/bank code change; the same account may exist in several formats |
+| Customer number in the core system | Primary key in the system of record | Cards, CRM and online banking often have their *own* customer ids; after acquisitions two banks may reuse the same numbers |
+| Card number (PAN) | Unique per card | Reissued cards change the number; it is also sensitive data that you should not spread as a join key |
+| National identifier / tax number | Unique per person | Highly sensitive; may be missing for foreign customers; may be corrected |
+
+Recommended approach:
+
+1. Keep every source identifier as a **business key / cross-reference attribute** (`customer_bk` plus `source_system`).
+2. Generate a **surrogate key** for the dimension row, so the warehouse survives migrations and merges.
+3. Maintain a **cross-reference table** (old account number to new account number, CRM id to core id) so history stays connected after identifiers change.
+4. **Never use sensitive identifiers (card number, national id) as join keys** in widely shared tables; use a token or surrogate key and keep the real value in a restricted table.
+
 ## Key strategy comparison
 
 | Strategy | Uniqueness scope | Changes with source? | Business meaning? | Best for |

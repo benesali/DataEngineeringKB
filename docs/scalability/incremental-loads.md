@@ -239,6 +239,24 @@ stream \
 
 Records arriving more than 2 hours past the watermark are dropped. State is cleaned up after the watermark advances.
 
+## Banking example: authorisation, booking and settlement
+
+A card payment passes through several moments, and each source system reports them at a different time. A fictional bank (*Northwind Bank*) receives:
+
+| Event | Arrives | Can change later? |
+|---|---|---|
+| **Authorisation** (the card network approves) | Seconds after the purchase | Yes: partial reversal or expiry |
+| **Booking** (posted to the account) | Same day or the next business day | Corrections are posted as new entries |
+| **Settlement** (money moves between banks) | Typically after one or several days, delivered in files | Yes: fees, currency conversion, chargebacks |
+
+Consequences for the load design:
+
+- **Use the event time, not the load time,** for business logic (`authorisation_ts`, `booking_date`, `value_date`).
+- **Re-process a rolling window** longer than the maximum delay (for example the last 7 days) on every run, with an idempotent MERGE on the payment id. Do not only append "today's" files.
+- **Keep the raw delivery** in bronze with its file name and delivery time, so a late correction can be traced to the file that carried it.
+- **Report with a freshness note.** A day is "complete" only after the settlement window has passed; dashboards for the last days should say so, or show the figures as provisional.
+- **Fraud and limit checks are streaming problems,** while ledger and regulatory reporting are batch problems. Keep the two paths separate and reconcile them.
+
 ## Exactly-once semantics in streaming
 
 Spark Structured Streaming provides **at-least-once** delivery by default — on failure and restart, the last unconfirmed micro-batch is re-processed. Combined with idempotent sinks (MERGE into Delta), this gives effective exactly-once behavior:

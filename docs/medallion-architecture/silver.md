@@ -122,6 +122,20 @@ valid.write.format("delta").mode("append").saveAsTable("silver.customers")
 invalid.write.format("delta").mode("append").saveAsTable("silver.customers_quarantine")
 ```
 
+## Banking example: quarantine reasons for payments
+
+In a bank, a payment that fails validation must never disappear. A fictional bank (*Northwind Bank*) stores every rejected payment in `silver.payment_quarantine` with a **machine-readable reason code**, so that operations can fix the cause and re-process:
+
+| `quarantine_reason` | Meaning | Typical owner |
+|---|---|---|
+| `INVALID_IBAN` | Checksum or structure of the counterparty account failed | Payments operations |
+| `UNKNOWN_CURRENCY` | Code not in the ISO 4217 reference table | Reference data team |
+| `FUTURE_BOOKING_DATE` | Booking date after the business date | Source system team |
+| `DUPLICATE_PAYMENT_ID` | Same id with different content | Source system team |
+| `MISSING_CUSTOMER` | Customer not found in the customer dimension (may be a late-arriving dimension) | Customer data team |
+
+Alert on the **number and share of quarantined rows per reason**, not just on failures of the pipeline: a sudden rise in `UNKNOWN_CURRENCY` usually means a reference-data release is missing.
+
 ## Metadata-driven Silver
 
 Once Bronze tables are in Delta format, a metadata repository (table, YAML, or config file) can drive Silver generation automatically:
