@@ -125,3 +125,9 @@ Federated governance
 The principles depend on each other. Domain ownership without a self-serve platform creates
 unfunded mandates. Data products without federated governance create silos. Governance without
 domain ownership creates a central bottleneck by another name.
+
+## Going deeper
+
+- [Data Products in Depth](data-products.md) — anatomy, usability characteristics, roles, platform planes and a banking example
+- [Data Contracts](data-contracts.md) — ODCS format, SLAs, versioning and enforcement
+- [Governance and Tooling](governance-tooling.md) — how federated computational governance is implemented

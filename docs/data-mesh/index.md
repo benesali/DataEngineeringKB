@@ -13,7 +13,11 @@ Proposed by Zhamak Dehghani (ThoughtWorks) in 2019, expanded in her book *Data M
 | Page | What you'll learn |
 |---|---|
 | [The Four Principles](principles.md) | Domain ownership, data as a product, self-serve platform, federated governance |
-| [Data Contracts](data-contracts.md) | How to make "data as a product" operational and testable |
+| [Data Products in Depth](data-products.md) | Extension chapter: anatomy of a data product, usability characteristics, roles, platform planes, banking example |
+| [Data Contracts](data-contracts.md) | How to make "data as a product" operational and testable: ODCS format, SLAs, versioning, enforcement |
+| [Logical and Physical](logical-and-physical.md) | Conceptual, logical and physical models and how they appear in a contract |
+| [Data Lineage](lineage.md) | Lineage concepts, OpenLineage, tool landscape, impact analysis |
+| [Governance and Tooling](governance-tooling.md) | Federated computational governance in practice, policy as code, banking regulation mapping |
 | [Data Mesh vs Medallion](vs-medallion.md) | How the two patterns compose — they are not alternatives |
 | [Readiness & Implementation Reality](readiness.md) | When to use data mesh, the 10-dimension checklist, real-world failure modes |
 

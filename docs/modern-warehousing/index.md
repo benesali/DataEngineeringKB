@@ -9,6 +9,7 @@ The shift to cloud-native data platforms in the 2010s–2020s changed the econom
 | [Cloud Data Warehouses](cloud-dw.md) | Snowflake, BigQuery, Redshift, Fabric — what makes them different |
 | [Lakehouse Architecture](lakehouse.md) | Combining lake flexibility with warehouse query performance |
 | [Delta Lake & Open Table Formats](open-table-formats.md) | Delta, Iceberg, Hudi — ACID on object storage |
+| [Delta Lake vs Apache Iceberg](delta-vs-iceberg.md) | Feature comparison, Fabric interoperability, maintenance and a decision guide |
 | [ELT vs ETL](elt-vs-etl.md) | Why the transformation location shifted inside the warehouse |
 
 ## The fundamental shift

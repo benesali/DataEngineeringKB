@@ -69,14 +69,20 @@ After vacuum, time travel beyond the retention period is no longer possible.
 Increasingly common in multi-cloud and Snowflake environments. Key differences from Delta:
 
 - **Hidden partitioning** — partition transforms are invisible to queries; no partition pruning errors
-- **Better concurrency** — optimistic concurrency control for multi-writer scenarios
-- **Table format v2** — row-level deletes without rewriting entire files
+- **Optimistic concurrency** — a commit is an atomic swap of the table metadata file (Delta Lake also uses optimistic concurrency, with its transaction log)
+- **Row-level deletes without rewriting data files** — delete files in format v2, binary deletion vectors in format v3
+- **Partition evolution** — the partition spec can change over time without rewriting existing data
+- **Field-ID based schema evolution** — columns are tracked by ID, so rename and reorder are safe
+
+For a feature-by-feature comparison with Delta Lake and Apache Hudi, see [Delta Lake vs Apache Iceberg](delta-vs-iceberg.md).
 
 ## Choosing a format
 
-- **Azure / Microsoft Fabric / Databricks** → Delta Lake
-- **Snowflake / AWS** → Iceberg (native support)
-- **Streaming / AWS EMR** → Hudi or Iceberg
+- **Azure / Microsoft Fabric / Databricks** → Delta Lake (native); Fabric can also expose Delta tables to Iceberg readers and read Iceberg tables through OneLake metadata virtualization
+- **Snowflake / AWS** → Iceberg is widely supported
+- **Streaming / record-level upserts** → evaluate Hudi alongside Delta and Iceberg
+
+The decision guide and trade-offs are in [Delta Lake vs Apache Iceberg](delta-vs-iceberg.md).
 
 ## Delta Lake Z-ordering
 
