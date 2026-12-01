@@ -77,6 +77,9 @@ models:
 
 dbt docs integrate with **dbt Cloud**, **Atlan**, and **Microsoft Purview** — column descriptions written once in YAML propagate automatically to the catalog.
 
+!!! warning "Status note (December 2026): Microsoft Purview data governance is being retired"
+    On 12 November 2026 Microsoft announced that **Microsoft Purview data governance** (the Unified Catalog and the classic data governance capabilities) is being retired: new accounts can no longer be created and support ends on **12 November 2027**. Purview **data security and compliance** (labels, data loss prevention) is not affected. Microsoft points to the **OneLake catalog** in Fabric and keeps integrations with Atlan, Alation, Collibra and Informatica. See the [Enterprise Tooling Landscape](../data-mesh/tooling-landscape.md) and check the [Microsoft Learn overview](https://learn.microsoft.com/en-us/purview/data-governance-overview) for the current status.
+
 ## Microsoft Purview — glossary terms and asset annotations
 
 Purview has two documentation mechanisms:

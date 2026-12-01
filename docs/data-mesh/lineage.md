@@ -78,9 +78,9 @@ The project lists Spark, Airflow, dbt and Flink among its integrations, and name
 | **OpenMetadata** | Open-source catalog (Apache-2.0) | Lineage including column level and impact analysis, quality tests, glossaries and classifications; its README lists support for ODCS data contracts and OpenLineage | Many connectors |
 | **Unity Catalog** (Databricks) | Platform catalog | Automatic table and column lineage for supported workloads; lineage system tables keep a rolling 395-day window by default | Within Unity Catalog metastores |
 | **Microsoft Fabric lineage view** | Platform-native | A lineage view of items in a workspace with data sources one step upstream; **impact analysis** for downstream effects; Viewers do not see data sources | Item-level; combine with Microsoft Purview for enterprise governance |
-| **Microsoft Purview** | Enterprise governance service | Works with Fabric for information protection, audit and compliance; the OneLake catalog remains the place for Fabric's own governance | See the Purview section of [Governance and Tooling](governance-tooling.md) |
+| **Microsoft Purview** | Enterprise security and compliance service | Works with Fabric for information protection, audit and compliance; the OneLake catalog is the place for Fabric's own governance. Purview's *data governance* catalog is being retired (support ends 12 November 2027) | See the [Enterprise Tooling Landscape](tooling-landscape.md) |
 | **dbt** | Transformation framework | Builds a dependency graph of models from `ref()` and `source()` | Lineage inside the dbt project; export to a catalog for end-to-end views |
-| **Commercial catalogs** | Collibra, Alation, Informatica and others | Business glossary plus lineage across many systems | Evaluate against the same checklist (below) |
+| **Commercial catalogs** | Collibra, Alation, Atlan, Informatica and others | Business glossary plus lineage across many systems (as described by the vendors) | See the [Enterprise Tooling Landscape](tooling-landscape.md); evaluate with the checklist below |
 
 ### How to choose: a checklist
 

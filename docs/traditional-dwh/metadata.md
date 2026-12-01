@@ -239,7 +239,7 @@ The concepts from Ponniah (2001) map directly to modern tools:
 | Metadata exchange standards | OpenLineage spec (Marquez/Atlan); Great Expectations integration |
 
 In modern Fabric/Lakehouse environments, metadata lives in multiple places:
-- **Purview**: enterprise data catalog, lineage, business glossary
+- **Purview**: enterprise data catalog, lineage, business glossary (the data governance part is being retired, see the [Enterprise Tooling Landscape](../data-mesh/tooling-landscape.md); Purview security and compliance continue)
 - **Fabric warehouse system views**: technical metadata (tables, columns, types)
 - **dbt / transformation code**: mapping and transformation rules as code
 - **Pipeline metadata tables** (e.g. `etl.pipeline_control`): operational metadata about load status

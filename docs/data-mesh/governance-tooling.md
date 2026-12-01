@@ -46,7 +46,7 @@ A useful rule: **standardise only what must interoperate or must be compliant**;
 
 | Capability | What it does | Examples |
 |---|---|---|
-| **Catalog and glossary** | Discovery, ownership, business terms, certification | Microsoft Fabric OneLake catalog and Microsoft Purview; Unity Catalog; DataHub; OpenMetadata |
+| **Catalog and glossary** | Discovery, ownership, business terms, certification | Microsoft Fabric OneLake catalog; Unity Catalog; DataHub; OpenMetadata; enterprise platforms such as Collibra, Alation, Atlan and Informatica (see [Enterprise Tooling Landscape](tooling-landscape.md)). Microsoft Purview's data governance catalog is being retired |
 | **Classification and protection** | Labels and policies that follow the data | Microsoft Purview Information Protection sensitivity labels in Fabric; masking and row/column security in the warehouse |
 | **Access control** | Who may read what | Workspace and item permissions; OneLake security roles; row-level and column-level security; dynamic data masking |
 | **Contracts** | Machine-readable promises | Open Data Contract Standard; dbt model contracts ([Data Contracts](data-contracts.md)) |
@@ -67,7 +67,7 @@ The Fabric documentation describes these governance building blocks, which map n
 | **Fine-grained access** | Row-level security, column-level security and dynamic data masking in the warehouse, and OneLake security roles for folders and tables |
 | **Discovery** | The **OneLake catalog** |
 | **Lineage and impact analysis** | The workspace **lineage view** and **impact analysis** |
-| **Enterprise protection and compliance** | **Microsoft Purview** adds protection, audit and compliance beyond Fabric's built-in governance |
+| **Enterprise protection and compliance** | **Microsoft Purview** security and compliance capabilities add protection, audit and compliance beyond Fabric's built-in governance (Purview's *data governance* catalog is being retired; see [Enterprise Tooling Landscape](tooling-landscape.md)) |
 
 ## Policy as code: a contract check
 
@@ -141,6 +141,10 @@ Wire it into the pipeline that validates pull requests:
 ```
 
 The same pattern extends to the other rules: compare the new contract with the released one and fail on a breaking change without a major version, check that `restricted` columns have a masking rule, or call a policy engine. **Start small**: three automated rules are worth more than thirty documented ones.
+
+## Commercial platforms
+
+Many banks run or evaluate commercial catalog, quality and policy platforms. The [Enterprise Tooling Landscape](tooling-landscape.md) lists the main ones with what each vendor says it offers, how to find out what your company already has, and a demo checklist.
 
 ## Banking regulation and platform controls
 

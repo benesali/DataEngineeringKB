@@ -104,6 +104,7 @@ nav:
     - Logical and Physical: data-mesh/logical-and-physical.md
     - Data Lineage: data-mesh/lineage.md
     - Governance and Tooling: data-mesh/governance-tooling.md
+    - Enterprise Tooling Landscape: data-mesh/tooling-landscape.md
     - Data Mesh vs Medallion: data-mesh/vs-medallion.md
     - Readiness & Implementation Reality: data-mesh/readiness.md
 

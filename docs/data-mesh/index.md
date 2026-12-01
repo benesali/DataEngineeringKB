@@ -18,6 +18,7 @@ Proposed by Zhamak Dehghani (ThoughtWorks) in 2019, expanded in her book *Data M
 | [Logical and Physical](logical-and-physical.md) | Conceptual, logical and physical models and how they appear in a contract |
 | [Data Lineage](lineage.md) | Lineage concepts, OpenLineage, tool landscape, impact analysis |
 | [Governance and Tooling](governance-tooling.md) | Federated computational governance in practice, policy as code, banking regulation mapping |
+| [Enterprise Tooling Landscape](tooling-landscape.md) | Collibra, Alation, Atlan, Informatica, Immuta, Soda and others: what they are for, how to find out what your company has, demo checklist |
 | [Data Mesh vs Medallion](vs-medallion.md) | How the two patterns compose — they are not alternatives |
 | [Readiness & Implementation Reality](readiness.md) | When to use data mesh, the 10-dimension checklist, real-world failure modes |
 
